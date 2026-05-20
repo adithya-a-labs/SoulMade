@@ -9,13 +9,6 @@ import { useArtists } from "@/hooks/use-artists";
 import { ArtistApplicationModal } from "@/components/ui/ArtistApplicationModal";
 import heroImg from "@assets/image_1779294054089.png";
 
-const collections = [
-  { name: "Impressionism", count: 42, color: "bg-[#F0C040]/30 border-[#F0C040]/50" },
-  { name: "Abstract", count: 68, color: "bg-[#E8317A]/20 border-[#E8317A]/40" },
-  { name: "Floral", count: 31, color: "bg-[#7A8C3E]/20 border-[#7A8C3E]/40" },
-  { name: "Portraits", count: 27, color: "bg-[#1A3FBB]/20 border-[#1A3FBB]/40" },
-];
-
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.12 } },
@@ -54,6 +47,7 @@ export default function Home() {
   const { artists, loading: artistsLoading } = useArtists();
 
   const studioArtworks = artworks.slice(0, 6);
+  const featuredArtworks = artworks.slice(0, 4);
   const featuredArtists = artists.slice(0, 4);
   const spotlight = artists[0] ?? null;
 
@@ -364,59 +358,98 @@ export default function Home() {
         </section>
       )}
 
-      {/* ─── COLLECTIONS ─── */}
-      <section className="py-24 px-6 bg-background">
-        <div className="max-w-7xl mx-auto">
+      {/* ─── FEATURED ─── */}
+      <section className="py-24 px-6 bg-background relative overflow-hidden">
+        <div className="absolute bottom-0 right-0 w-72 h-72 bg-[#F0C040]/12 rounded-full blur-[80px] pointer-events-none" />
+        <div className="max-w-7xl mx-auto relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="flex items-end justify-between mb-12"
+            className="flex items-end justify-between mb-14"
           >
             <div>
-              <span className="font-hand text-xl text-[#E8317A] block mb-1">explore by style</span>
-              <h2 className="font-serif text-5xl font-bold text-foreground">Collections</h2>
+              <span className="font-hand text-xl text-[#E8317A] block mb-1">hand-picked for you</span>
+              <h2 className="font-serif text-5xl font-bold text-foreground">Featured</h2>
             </div>
             <Link
               href="/gallery"
               data-testid="link-all-collections"
               className="hidden md:inline-flex items-center gap-2 font-sans text-sm font-semibold text-foreground border-b-2 border-foreground hover:text-[#E8317A] hover:border-[#E8317A] transition-colors pb-0.5"
             >
-              View all collections <ArrowRight className="w-4 h-4" />
+              View all works <ArrowRight className="w-4 h-4" />
             </Link>
           </motion.div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {collections.map((col, i) => {
-              const artwork = artworks[i];
-              return (
-                <motion.div
-                  key={col.name}
-                  initial={{ opacity: 0, scale: 0.92 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: i * 0.1 }}
-                >
-                  <Link href="/gallery" data-testid={`link-collection-${col.name.toLowerCase()}`} className="block group">
-                    <div className={`relative overflow-hidden border ${col.color} group-hover:scale-[1.02] transition-transform duration-300`}>
-                      <div className={`absolute -top-3 ${i % 2 === 0 ? "left-4" : "right-4"} w-16 h-5 bg-white/50 border border-black/10 ${i % 2 === 0 ? "rotate-[-3deg]" : "rotate-[3deg]"} z-10 shadow-sm`} />
-                      <div className="aspect-square bg-background/50 overflow-hidden">
-                        {artwork?.imageUrl ? (
-                          <img src={artwork.imageUrl} alt={col.name} className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500" />
-                        ) : (
-                          <div className="w-full h-full bg-border/20 animate-pulse" />
-                        )}
-                      </div>
-                      <div className="p-4 bg-card/80">
-                        <h3 className="font-serif text-xl font-bold text-foreground">{col.name}</h3>
-                        <p className="font-sans text-sm text-foreground/60 mt-1">{col.count} artworks</p>
+          {artworksLoading ? (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-10">
+              {Array.from({ length: 4 }).map((_, i) => {
+                const rotations = ["-rotate-[2deg]", "rotate-[1deg]", "-rotate-[1deg]", "rotate-[3deg]"];
+                return (
+                  <div key={i} className={`${rotations[i]} animate-pulse`}>
+                    <div className="bg-card p-2 pb-10 shadow-md border border-border/60">
+                      <div className="aspect-[3/4] bg-border/30" />
+                      <div className="mt-3 mx-1 space-y-2">
+                        <div className="h-4 bg-border/30 rounded w-3/4" />
+                        <div className="h-3 bg-border/20 rounded w-1/2" />
                       </div>
                     </div>
-                  </Link>
-                </motion.div>
-              );
-            })}
-          </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : featuredArtworks.length === 0 ? (
+            <div className="py-20 text-center">
+              <p className="font-hand text-2xl text-foreground/30">Works being curated — check back soon.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-10">
+              {featuredArtworks.map((artwork, i) => {
+                const rotations = ["-rotate-[2deg]", "rotate-[1.5deg]", "-rotate-[1deg]", "rotate-[2.5deg]"];
+                const tapeColors = [
+                  "bg-[#F0C040]/70 border-[#F0C040]/40",
+                  "bg-white/70 border-black/10",
+                  "bg-[#E8317A]/20 border-[#E8317A]/20",
+                  "bg-[#1A3FBB]/15 border-[#1A3FBB]/15",
+                ];
+                const tapePositions = ["left-1/2 -translate-x-1/2", "right-4", "left-6", "left-1/2 -translate-x-1/2"];
+                return (
+                  <motion.div
+                    key={artwork.id}
+                    initial={{ opacity: 0, scale: 0.93, y: 12 }}
+                    whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.45, delay: i * 0.1 }}
+                    className="relative group"
+                  >
+                    <Link href="/gallery" data-testid={`link-featured-${artwork.id}`} className="block">
+                      <div className={`relative ${rotations[i]} group-hover:rotate-0 group-hover:scale-[1.02] transition-all duration-300`}>
+                        {/* Tape strip */}
+                        <div className={`absolute -top-3 ${tapePositions[i]} w-14 h-5 ${tapeColors[i]} border z-10 shadow-sm`} />
+                        <div className="bg-card p-2 pb-10 shadow-lg border border-border/50 group-hover:shadow-xl transition-shadow duration-300">
+                          {artwork.imageUrl ? (
+                            <img
+                              src={artwork.imageUrl}
+                              alt={artwork.title}
+                              className="w-full aspect-[3/4] object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-500"
+                            />
+                          ) : (
+                            <div className="w-full aspect-[3/4] bg-border/20" />
+                          )}
+                          <div className="mt-3 px-1">
+                            <p className="font-hand text-xl text-foreground leading-tight">{artwork.title}</p>
+                            {artwork.artistName && (
+                              <p className="font-sans text-xs text-foreground/50 mt-0.5 tracking-wide">{artwork.artistName}</p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 

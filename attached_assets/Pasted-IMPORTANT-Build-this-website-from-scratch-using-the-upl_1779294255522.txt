@@ -1,0 +1,290 @@
+IMPORTANT:
+Build this website from scratch using the uploaded inspiration image as the PRIMARY VISUAL REFERENCE.
+
+The uploaded image defines:
+- the visual identity
+- the artistic direction
+- the color palette
+- the emotional atmosphere
+- the typography style
+- the collage/scrapbook aesthetic
+- the indie creative vibe
+
+Closely follow the visual language of the uploaded image.
+
+However:
+
+DO NOT copy the exact content/layout literally.
+Instead, recreate the SAME aesthetic energy while implementing the structure and workflow described below.
+
+--------------------------------------------------
+
+PROJECT NAME:
+SoulMade
+
+--------------------------------------------------
+
+CORE MVP IDEA
+
+SoulMade is a curated digital art marketplace for emerging painters, art students, and independent artists.
+
+The platform helps artists:
+- showcase paintings
+- tell their story
+- sell original artworks directly to buyers
+
+The platform helps buyers:
+- discover emerging artists
+- explore original paintings
+- connect emotionally with creators
+- purchase unique artworks
+
+The platform should feel:
+- human
+- artistic
+- emotional
+- youthful
+- indie
+- immersive
+
+NOT:
+- corporate ecommerce
+- luxury furniture store
+- generic startup landing page
+
+--------------------------------------------------
+
+CRITICAL REQUIREMENT
+
+The uploaded inspiration image is the PRIMARY DESIGN REFERENCE.
+
+Match:
+- the colorful indie art direction
+- scrapbook/collage composition
+- playful handwritten elements
+- layered visuals
+- paint textures
+- taped artwork frames
+- expressive typography
+- artistic chaos
+- paper textures
+- notebook aesthetics
+- immersive creative atmosphere
+
+The final website should feel visually VERY CLOSE to the uploaded image.
+
+--------------------------------------------------
+
+ONLY FOR PAINTINGS
+
+The platform currently supports ONLY:
+- paintings
+- canvases
+- sketches
+- prints
+
+Do NOT include:
+- home decor
+- stickers
+- handmade crafts
+- jewelry
+- lifestyle products
+
+Everything must revolve around:
+- paintings
+- artists
+- studios
+- galleries
+- artistic process
+
+--------------------------------------------------
+
+WEBSITE STRUCTURE (KEEP THIS EXACT FLOW)
+
+1. HERO SECTION
+
+Large emotional hero area.
+
+Headline example:
+“Art made with soul.”
+
+or
+
+“Where painters find their people.”
+
+Include:
+- bold expressive typography
+- featured artwork
+- collage-style composition
+- layered paper/tape elements
+- CTA buttons:
+  - Explore Gallery
+  - Meet the Artists
+
+The hero should feel alive and immersive.
+
+--------------------------------------------------
+
+2. FEATURED ARTISTS SECTION
+
+Artist-focused section.
+
+Show:
+- artist avatars/photos
+- names
+- handles
+- short bios
+
+This section should feel:
+- community-driven
+- personal
+- indie
+
+NOT corporate creator cards.
+
+--------------------------------------------------
+
+3. FRESH FROM THE STUDIO SECTION
+
+Painting discovery grid.
+
+Show:
+- artwork image
+- artwork title
+- medium
+- artist name
+- price
+
+Cards should feel:
+- artistic
+- curated
+- scrapbook-inspired
+
+Avoid rigid ecommerce cards.
+
+--------------------------------------------------
+
+4. ARTIST SPOTLIGHT SECTION
+
+Highlight one featured artist.
+
+Include:
+- candid studio image
+- artist portrait
+- short story
+- artistic quote
+- CTA to profile
+
+This should feel editorial and emotional.
+
+--------------------------------------------------
+
+5. ABOUT / MISSION SECTION
+
+Explain SoulMade’s purpose:
+Helping emerging artists get discovered.
+
+Presentation style:
+- handwritten notes
+- layered paper cards
+- artistic collage feel
+
+--------------------------------------------------
+
+6. FOOTER
+
+Creative, minimal, artistic footer.
+
+Include:
+- navigation
+- social links
+- little doodles/illustrations
+
+--------------------------------------------------
+
+VISUAL STYLE REQUIREMENTS
+
+MANDATORY:
+
+- warm paper backgrounds
+- grain textures
+- paint splashes
+- hand-drawn doodles
+- masking tape elements
+- handwritten notes
+- torn paper edges
+- layered collage compositions
+- expressive serif typography
+- colorful artistic accents
+- imperfect layouts
+- emotional visual storytelling
+
+--------------------------------------------------
+
+COLOR PALETTE
+
+Use:
+- warm cream backgrounds
+- hot pink accents
+- cobalt blue accents
+- mustard yellow
+- olive green
+- paint-like reds/oranges
+- charcoal typography
+
+The website should feel vibrant and artistic.
+
+--------------------------------------------------
+
+TYPOGRAPHY
+
+Use:
+- expressive editorial serif headlines
+- handwritten accent fonts
+- imperfect underlines/highlights
+- artistic hierarchy
+
+Avoid:
+- startup/SaaS typography
+- sterile ecommerce fonts
+
+--------------------------------------------------
+
+LAYOUT RULES
+
+IMPORTANT:
+Avoid rigid corporate grids.
+
+Use:
+- overlapping sections
+- tilted artwork frames
+- taped images
+- asymmetry
+- layered paper effects
+- scrapbook layouts
+
+The website should feel handcrafted by artists.
+
+--------------------------------------------------
+
+UX REQUIREMENTS
+
+Even though the site is artistic:
+- navigation must remain clear
+- responsive design must work well
+- product browsing must remain usable
+- CTA buttons must be obvious
+
+Blend:
+artistic chaos + functional UX.
+
+--------------------------------------------------
+
+FINAL GOAL
+
+The final result should feel like:
+
+“A hidden indie online gallery where discovering emerging artists feels personal and exciting.”
+
+NOT:
+“A polished ecommerce startup.”

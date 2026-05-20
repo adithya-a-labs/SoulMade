@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "DjDAh_5X5LnP1R6KifNvq"
+uri = "file://artifacts/soulmade/src/assets/p1.png"
+type = "image"
+title = "Abstract vibrant painting"
+
+[[generated]]
+id = "3ge86KStpsqdrveN-bxko"
+uri = "file://artifacts/soulmade/src/assets/p2.png"
+type = "image"
+title = "Impressionist garden painting"
+
+[[generated]]
+id = "0BVZbKT8eaC6UkOwtTuG1"
+uri = "file://artifacts/soulmade/src/assets/p3.png"
+type = "image"
+title = "Floral acrylic painting"
+
+[[generated]]
+id = "7g9cj-CCpd4JmWQX7kP9X"
+uri = "file://artifacts/soulmade/src/assets/p4.png"
+type = "image"
+title = "Modern portrait painting"
+
+[[generated]]
+id = "UfeOICaiqme3dZNj1vZka"
+uri = "file://artifacts/soulmade/src/assets/p5.png"
+type = "image"
+title = "Moody abstract landscape"
+
+[[generated]]
+id = "u5-rr82l7wGEKMRYx-lWz"
+uri = "file://artifacts/soulmade/src/assets/p6.png"
+type = "image"
+title = "Still life painting"
+
+[[generated]]
+id = "lgR74-uzhllYQPVy9TmI3"
+uri = "file://artifacts/soulmade/src/assets/a1.png"
+type = "image"
+title = "Female artist portrait"
+
+[[generated]]
+id = "nDGXeHpdW1LRpBHbwEbOC"
+uri = "file://artifacts/soulmade/src/assets/a2.png"
+type = "image"
+title = "Male artist portrait"
+
+[[generated]]
+id = "EoVIe2EyedacVs6X3QBk9"
+uri = "file://artifacts/soulmade/src/assets/a3.png"
+type = "image"
+title = "Female painter portrait"
+
+[[generated]]
+id = "KWEGotVmMrCIUbIrQgJDX"
+uri = "file://artifacts/soulmade/src/assets/a4.png"
+type = "image"
+title = "Male indie artist"

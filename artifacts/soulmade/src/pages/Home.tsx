@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { ArrowRight, Star } from "lucide-react";
@@ -5,6 +6,7 @@ import { ArtworkCard } from "@/components/ui/ArtworkCard";
 import { ArtistProfile } from "@/components/ui/ArtistProfile";
 import { artists } from "@/data/mock";
 import { useArtworks } from "@/hooks/use-artworks";
+import { ArtistApplicationModal } from "@/components/ui/ArtistApplicationModal";
 import heroImg from "@assets/image_1779294054089.png";
 
 const collections = [
@@ -36,12 +38,14 @@ function ArtworkSkeleton({ index }: { index: number }) {
 }
 
 export default function Home() {
+  const [modalOpen, setModalOpen] = useState(false);
   const { artworks, loading } = useArtworks();
 
   const studioArtworks = artworks.slice(0, 6);
 
   return (
     <div className="overflow-x-hidden">
+      <ArtistApplicationModal open={modalOpen} onClose={() => setModalOpen(false)} />
       {/* ─── HERO ─── */}
       <section className="relative min-h-screen flex items-center pt-12 pb-24 px-6">
         <div className="absolute top-10 right-0 w-[480px] h-[480px] bg-[#1A3FBB]/10 rounded-full blur-[90px] pointer-events-none" />
@@ -419,13 +423,13 @@ export default function Home() {
               >
                 Explore Artworks <ArrowRight className="w-4 h-4" />
               </Link>
-              <a
-                href="#"
+              <button
+                onClick={() => setModalOpen(true)}
                 data-testid="button-join-as-artist"
                 className="inline-flex items-center gap-2 border-2 border-white text-white font-sans font-semibold px-8 py-4 hover:bg-white hover:text-foreground transition-colors"
               >
                 Join as an Artist
-              </a>
+              </button>
             </div>
           </motion.div>
         </div>

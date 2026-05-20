@@ -1,17 +1,22 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { MapPin, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { artists } from "@/data/mock";
+import { ArtistApplicationModal } from "@/components/ui/ArtistApplicationModal";
 
 export default function Artists() {
+  const [modalOpen, setModalOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-background">
+      <ArtistApplicationModal open={modalOpen} onClose={() => setModalOpen(false)} />
+
       {/* Header */}
       <section className="py-20 px-6 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-72 h-72 bg-[#1A3FBB]/10 rounded-full blur-[80px] pointer-events-none" />
         <div className="absolute bottom-0 right-0 w-56 h-56 bg-[#E8317A]/10 rounded-full blur-[60px] pointer-events-none" />
 
-        {/* Doodle star */}
         <svg className="absolute top-12 right-16 w-10 h-10 text-[#E8317A] opacity-60" viewBox="0 0 50 50" fill="currentColor">
           <path d="M25,2 L31,18 L48,18 L35,29 L39,46 L25,36 L11,46 L15,29 L2,18 L19,18 Z" />
         </svg>
@@ -29,7 +34,7 @@ export default function Artists() {
         </div>
       </section>
 
-      {/* Artists Grid — detailed cards */}
+      {/* Artists Grid */}
       <section className="py-16 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14">
@@ -56,7 +61,6 @@ export default function Artists() {
                           className="w-full aspect-[4/5] object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-500"
                         />
                       </div>
-                      {/* Tape on avatar */}
                       <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-10 h-4 bg-[#F0C040]/70 border border-[#F0C040]/30 rotate-2 shadow-sm" />
                     </div>
 
@@ -69,15 +73,12 @@ export default function Artists() {
                         <MapPin className="w-3.5 h-3.5 text-[#E8317A]" />
                         <span className="font-sans uppercase tracking-wider text-xs">{artist.location}, India</span>
                       </div>
-
                       <div className="inline-block bg-[#1A3FBB]/10 text-[#1A3FBB] font-sans text-xs font-semibold px-3 py-1 border border-[#1A3FBB]/20 mb-4 uppercase tracking-wide">
                         {artist.specialty}
                       </div>
-
                       <p className="font-serif text-base text-foreground/75 leading-relaxed italic mb-6">
                         "{artist.bio}"
                       </p>
-
                       <Link
                         href="/gallery"
                         data-testid={`link-artist-profile-${artist.id}`}
@@ -104,7 +105,6 @@ export default function Artists() {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            {/* Sticky note */}
             <div className="inline-block bg-white px-6 py-4 shadow-lg rotate-[-2deg] border border-border mb-8">
               <p className="font-hand text-2xl text-foreground">Are you a painter?</p>
             </div>
@@ -115,13 +115,13 @@ export default function Artists() {
             <p className="font-sans text-lg text-foreground/70 mb-10 leading-relaxed">
               SoulMade is a home for emerging painters. No gallery fees, no gatekeepers. Just your art and the people who need to find it.
             </p>
-            <a
-              href="#"
+            <button
+              onClick={() => setModalOpen(true)}
               data-testid="button-apply-as-artist"
               className="inline-flex items-center gap-2 bg-foreground text-[#FDFAF4] font-sans font-semibold px-10 py-4 text-base hover:bg-[#E8317A] transition-colors shadow-md"
             >
               Apply as an Artist <ArrowRight className="w-4 h-4" />
-            </a>
+            </button>
           </motion.div>
         </div>
       </section>

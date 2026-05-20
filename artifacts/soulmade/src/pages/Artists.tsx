@@ -1,12 +1,29 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { MapPin, ArrowRight } from "lucide-react";
+import { ArrowRight, User } from "lucide-react";
 import { Link } from "wouter";
-import { artists } from "@/data/mock";
+import { useArtists } from "@/hooks/use-artists";
 import { ArtistApplicationModal } from "@/components/ui/ArtistApplicationModal";
+
+function ArtistSkeleton({ index }: { index: number }) {
+  return (
+    <div className="group relative bg-card border border-border p-8 animate-pulse">
+      <div className="flex gap-8 items-start">
+        <div className="flex-shrink-0 w-28 bg-border/30 aspect-[4/5]" />
+        <div className="flex-1 space-y-3">
+          <div className="h-6 bg-border/30 rounded w-2/3" />
+          <div className="h-3 bg-border/20 rounded w-1/3" />
+          <div className="h-3 bg-border/20 rounded w-full" />
+          <div className="h-3 bg-border/20 rounded w-4/5" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Artists() {
   const [modalOpen, setModalOpen] = useState(false);
+  const { artists, loading, error } = useArtists();
 
   return (
     <div className="min-h-screen bg-background">
@@ -16,11 +33,9 @@ export default function Artists() {
       <section className="py-20 px-6 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-72 h-72 bg-[#1A3FBB]/10 rounded-full blur-[80px] pointer-events-none" />
         <div className="absolute bottom-0 right-0 w-56 h-56 bg-[#E8317A]/10 rounded-full blur-[60px] pointer-events-none" />
-
         <svg className="absolute top-12 right-16 w-10 h-10 text-[#E8317A] opacity-60" viewBox="0 0 50 50" fill="currentColor">
           <path d="M25,2 L31,18 L48,18 L35,29 L39,46 L25,36 L11,46 L15,29 L2,18 L19,18 Z" />
         </svg>
-
         <div className="max-w-7xl mx-auto relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <span className="font-hand text-2xl text-[#1A3FBB] block mb-2">the people</span>
@@ -37,61 +52,87 @@ export default function Artists() {
       {/* Artists Grid */}
       <section className="py-16 px-6">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14">
-            {artists.map((artist, i) => (
-              <motion.div
-                key={artist.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: i * 0.12 }}
-                data-testid={`artist-card-${artist.id}`}
-              >
-                <div className="group relative bg-card border border-border p-8 hover:shadow-xl transition-shadow duration-300">
-                  {/* Tape corner */}
-                  <div className={`absolute -top-3 ${i % 2 === 0 ? "-right-3" : "-left-3"} w-16 h-5 bg-white/60 border border-black/10 ${i % 2 === 0 ? "rotate-[10deg]" : "rotate-[-10deg]"} shadow-sm`} />
+          {error && (
+            <div className="text-center py-20">
+              <p className="font-hand text-2xl text-[#E8317A]/60">Could not load artists.</p>
+            </div>
+          )}
 
-                  <div className="flex gap-8 items-start">
-                    {/* Avatar — polaroid style */}
-                    <div className={`flex-shrink-0 relative ${i % 2 === 0 ? "rotate-[-2deg]" : "rotate-[2deg]"} group-hover:rotate-0 transition-transform duration-300`}>
-                      <div className="bg-white p-2 pb-7 shadow-lg border border-border/60 w-28">
-                        <img
-                          src={artist.avatarUrl}
-                          alt={artist.name}
-                          className="w-full aspect-[4/5] object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-500"
-                        />
-                      </div>
-                      <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-10 h-4 bg-[#F0C040]/70 border border-[#F0C040]/30 rotate-2 shadow-sm" />
-                    </div>
+          {!error && loading && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14">
+              {Array.from({ length: 4 }).map((_, i) => <ArtistSkeleton key={i} index={i} />)}
+            </div>
+          )}
 
-                    {/* Info */}
-                    <div className="flex-1 min-w-0">
-                      <h2 className="font-serif text-3xl font-bold text-foreground mb-1 group-hover:text-[#E8317A] transition-colors">
-                        {artist.name}
-                      </h2>
-                      <div className="flex items-center gap-1 text-sm text-foreground/50 mb-4">
-                        <MapPin className="w-3.5 h-3.5 text-[#E8317A]" />
-                        <span className="font-sans uppercase tracking-wider text-xs">{artist.location}, India</span>
+          {!error && !loading && artists.length === 0 && (
+            <div className="text-center py-32">
+              <p className="font-hand text-3xl text-foreground/30">No artists yet — check back soon.</p>
+            </div>
+          )}
+
+          {!error && !loading && artists.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14">
+              {artists.map((artist, i) => (
+                <motion.div
+                  key={artist.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: i * 0.1 }}
+                  data-testid={`artist-card-${artist.id}`}
+                >
+                  <div className="group relative bg-card border border-border p-8 hover:shadow-xl transition-shadow duration-300">
+                    {/* Tape corner */}
+                    <div className={`absolute -top-3 ${i % 2 === 0 ? "-right-3" : "-left-3"} w-16 h-5 bg-white/60 border border-black/10 ${i % 2 === 0 ? "rotate-[10deg]" : "rotate-[-10deg]"} shadow-sm`} />
+
+                    <div className="flex gap-8 items-start">
+                      {/* Avatar — polaroid style */}
+                      <div className={`flex-shrink-0 relative ${i % 2 === 0 ? "rotate-[-2deg]" : "rotate-[2deg]"} group-hover:rotate-0 transition-transform duration-300`}>
+                        <div className="bg-white p-2 pb-7 shadow-lg border border-border/60 w-28">
+                          {artist.profile_image ? (
+                            <img
+                              src={artist.profile_image}
+                              alt={artist.name}
+                              className="w-full aspect-[4/5] object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-500"
+                            />
+                          ) : (
+                            <div className="w-full aspect-[4/5] bg-border/20 flex items-center justify-center">
+                              <User className="w-8 h-8 text-foreground/20" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-10 h-4 bg-[#F0C040]/70 border border-[#F0C040]/30 rotate-2 shadow-sm" />
                       </div>
-                      <div className="inline-block bg-[#1A3FBB]/10 text-[#1A3FBB] font-sans text-xs font-semibold px-3 py-1 border border-[#1A3FBB]/20 mb-4 uppercase tracking-wide">
-                        {artist.specialty}
+
+                      {/* Info */}
+                      <div className="flex-1 min-w-0">
+                        <h2 className="font-serif text-3xl font-bold text-foreground mb-1 group-hover:text-[#E8317A] transition-colors">
+                          {artist.name}
+                        </h2>
+                        {artist.instagram && (
+                          <p className="font-sans text-xs text-foreground/50 mb-4 tracking-wide">
+                            {artist.instagram}
+                          </p>
+                        )}
+                        {artist.bio && (
+                          <p className="font-serif text-base text-foreground/75 leading-relaxed italic mb-6">
+                            "{artist.bio}"
+                          </p>
+                        )}
+                        <Link
+                          href="/gallery"
+                          data-testid={`link-artist-profile-${artist.id}`}
+                          className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-foreground border-b-2 border-foreground hover:text-[#E8317A] hover:border-[#E8317A] transition-colors pb-0.5"
+                        >
+                          View artworks <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
                       </div>
-                      <p className="font-serif text-base text-foreground/75 leading-relaxed italic mb-6">
-                        "{artist.bio}"
-                      </p>
-                      <Link
-                        href="/gallery"
-                        data-testid={`link-artist-profile-${artist.id}`}
-                        className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-foreground border-b-2 border-foreground hover:text-[#E8317A] hover:border-[#E8317A] transition-colors pb-0.5"
-                      >
-                        View artworks <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -108,7 +149,6 @@ export default function Artists() {
             <div className="inline-block bg-white px-6 py-4 shadow-lg rotate-[-2deg] border border-border mb-8">
               <p className="font-hand text-2xl text-foreground">Are you a painter?</p>
             </div>
-
             <h2 className="font-serif text-5xl font-bold text-foreground mb-6">
               Show your work to the world.
             </h2>

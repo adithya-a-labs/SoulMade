@@ -82,6 +82,7 @@ export function ArtistApplicationModal({ open, onClose }: Props) {
         instagram: form.instagram.trim() || null,
         bio: form.bio.trim(),
         profile_image: avatarUrl,
+        approved: false,
       });
 
       if (insertErr) throw new Error(`Could not save application: ${insertErr.message}`);
@@ -315,7 +316,7 @@ function SuccessState({ onClose }: { onClose: () => void }) {
         You're on the waitlist.
       </h3>
       <p className="font-sans text-base text-foreground/70 max-w-xs leading-relaxed mb-8">
-        We review every application personally. Expect a message from us within 3–5 days. Keep painting!
+        Your application has been received. We'll review it soon.
       </p>
       <button
         onClick={onClose}

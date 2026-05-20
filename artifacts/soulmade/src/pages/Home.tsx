@@ -1,10 +1,12 @@
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
-import { ArrowRight, Star } from "lucide-react";
+import { ArrowRight, Star, CheckCircle, XCircle, Loader } from "lucide-react";
 import { ArtworkCard } from "@/components/ui/ArtworkCard";
 import { ArtistProfile } from "@/components/ui/ArtistProfile";
 import { paintings, artists } from "@/data/mock";
 import heroImg from "@assets/image_1779294054089.png";
+import { supabase } from "@/lib/supabase";
 
 const collections = [
   { name: "Impressionism", count: 42, color: "bg-[#F0C040]/30 border-[#F0C040]/50" },
@@ -24,6 +26,25 @@ const itemVariants = {
 };
 
 export default function Home() {
+  const [artworks, setArtworks] = useState<{ title: string }[] | null>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchArtworks() {
+      const { data, error } = await supabase.from("artworks").select("title");
+      if (error) {
+        console.error("[Supabase] artworks fetch error:", error);
+        setFetchError(error.message);
+      } else {
+        console.log("[Supabase] artworks rows:", data);
+        setArtworks(data);
+      }
+      setLoading(false);
+    }
+    fetchArtworks();
+  }, []);
+
   return (
     <div className="overflow-x-hidden">
       {/* ─── HERO ─── */}
@@ -459,6 +480,58 @@ export default function Home() {
               </a>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* ─── SUPABASE CONNECTION TEST ─── */}
+      <section
+        data-testid="supabase-test-section"
+        className="py-12 px-6 bg-[#FDFAF4] border-t-2 border-dashed border-border"
+      >
+        <div className="max-w-3xl mx-auto">
+          <div className="flex items-center gap-3 mb-6">
+            <span className="font-hand text-2xl text-foreground">Supabase connection test</span>
+            <div className="h-px flex-1 bg-border" />
+            {loading && <Loader className="w-4 h-4 text-foreground/40 animate-spin" />}
+            {!loading && !fetchError && <CheckCircle className="w-5 h-5 text-[#7A8C3E]" />}
+            {!loading && fetchError && <XCircle className="w-5 h-5 text-[#E8317A]" />}
+          </div>
+
+          {loading && (
+            <p className="font-sans text-sm text-foreground/50 italic">Fetching from artworks table…</p>
+          )}
+
+          {!loading && fetchError && (
+            <div
+              data-testid="supabase-test-error"
+              className="bg-[#E8317A]/10 border border-[#E8317A]/30 px-5 py-4 font-sans text-sm text-foreground/80"
+            >
+              <span className="font-semibold text-[#E8317A]">Error: </span>{fetchError}
+            </div>
+          )}
+
+          {!loading && !fetchError && artworks && (
+            <div data-testid="supabase-test-results">
+              {artworks.length === 0 ? (
+                <p className="font-sans text-sm text-foreground/50 italic">
+                  Connected — artworks table is empty.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {artworks.map((row, i) => (
+                    <li
+                      key={i}
+                      data-testid={`supabase-artwork-title-${i}`}
+                      className="flex items-center gap-3 font-serif text-lg text-foreground"
+                    >
+                      <span className="font-hand text-[#E8317A] text-xl">{i + 1}.</span>
+                      {row.title}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
       </section>
     </div>

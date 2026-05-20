@@ -1,0 +1,14 @@
+import { createClient } from "@supabase/supabase-js";
+
+const supabaseUrl = import.meta.env.SUPABASE_URL as string;
+const supabaseAnonKey = import.meta.env.SUPABASE_ANON_KEY as string;
+
+if (!supabaseUrl) {
+  throw new Error("Missing environment variable: SUPABASE_URL");
+}
+
+if (!supabaseAnonKey) {
+  throw new Error("Missing environment variable: SUPABASE_ANON_KEY");
+}
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);

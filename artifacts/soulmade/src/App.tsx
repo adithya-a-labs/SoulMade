@@ -8,6 +8,7 @@ import Home from "@/pages/Home";
 import Gallery from "@/pages/Gallery";
 import Artists from "@/pages/Artists";
 import AdminArtists from "@/pages/AdminArtists";
+import ArtworkUpload from "@/pages/ArtworkUpload";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -27,6 +28,7 @@ function Router() {
               <Route path="/" component={Home} />
               <Route path="/gallery" component={Gallery} />
               <Route path="/artists" component={Artists} />
+              <Route path="/upload" component={ArtworkUpload} />
               <Route component={NotFound} />
             </Switch>
           </main>

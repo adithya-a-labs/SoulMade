@@ -155,13 +155,22 @@ export default function Artists() {
             <p className="font-sans text-lg text-foreground/70 mb-10 leading-relaxed">
               SoulMade is a home for emerging painters. No gallery fees, no gatekeepers. Just your art and the people who need to find it.
             </p>
-            <button
-              onClick={() => setModalOpen(true)}
-              data-testid="button-apply-as-artist"
-              className="inline-flex items-center gap-2 bg-foreground text-[#FDFAF4] font-sans font-semibold px-10 py-4 text-base hover:bg-[#E8317A] transition-colors shadow-md"
-            >
-              Apply as an Artist <ArrowRight className="w-4 h-4" />
-            </button>
+            <div className="flex flex-wrap justify-center gap-4">
+              <button
+                onClick={() => setModalOpen(true)}
+                data-testid="button-apply-as-artist"
+                className="inline-flex items-center gap-2 bg-foreground text-[#FDFAF4] font-sans font-semibold px-10 py-4 text-base hover:bg-[#E8317A] transition-colors shadow-md"
+              >
+                Apply as an Artist <ArrowRight className="w-4 h-4" />
+              </button>
+              <Link
+                href="/upload"
+                data-testid="link-upload-artwork"
+                className="inline-flex items-center gap-2 border-2 border-foreground text-foreground font-sans font-semibold px-10 py-4 text-base hover:bg-foreground hover:text-[#FDFAF4] transition-colors"
+              >
+                Upload an Artwork
+              </Link>
+            </div>
           </motion.div>
         </div>
       </section>

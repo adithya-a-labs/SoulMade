@@ -81,7 +81,7 @@ export function ArtistApplicationModal({ open, onClose }: Props) {
         email: form.email.trim(),
         instagram: form.instagram.trim() || null,
         bio: form.bio.trim(),
-        avatar_url: avatarUrl,
+        profile_image: avatarUrl,
       });
 
       if (insertErr) throw new Error(`Could not save application: ${insertErr.message}`);

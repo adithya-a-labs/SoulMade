@@ -7,24 +7,33 @@ import { Footer } from "@/components/layout/Footer";
 import Home from "@/pages/Home";
 import Gallery from "@/pages/Gallery";
 import Artists from "@/pages/Artists";
+import AdminArtists from "@/pages/AdminArtists";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
 
 function Router() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1">
-        <Switch>
-          <Route path="/" component={Home} />
-          <Route path="/gallery" component={Gallery} />
-          <Route path="/artists" component={Artists} />
-          <Route component={NotFound} />
-        </Switch>
-      </main>
-      <Footer />
-    </div>
+    <Switch>
+      {/* Admin — no Navbar/Footer */}
+      <Route path="/admin/artists" component={AdminArtists} />
+
+      {/* Public site */}
+      <Route>
+        <div className="min-h-screen flex flex-col">
+          <Navbar />
+          <main className="flex-1">
+            <Switch>
+              <Route path="/" component={Home} />
+              <Route path="/gallery" component={Gallery} />
+              <Route path="/artists" component={Artists} />
+              <Route component={NotFound} />
+            </Switch>
+          </main>
+          <Footer />
+        </div>
+      </Route>
+    </Switch>
   );
 }
 

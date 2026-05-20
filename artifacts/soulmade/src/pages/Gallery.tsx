@@ -1,20 +1,34 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArtworkCard } from "@/components/ui/ArtworkCard";
-import { paintings } from "@/data/mock";
+import { useArtworks } from "@/hooks/use-artworks";
 
 const styles = ["All", "Impressionism", "Abstract", "Floral", "Portraits"];
 const mediums = ["All", "Oil on Canvas", "Acrylic on Canvas", "Oil on Board", "Acrylic & Charcoal"];
 
+function ArtworkSkeleton({ index }: { index: number }) {
+  const rotations = ["rotate-[-3deg]", "rotate-[-2deg]", "rotate-[-1deg]", "rotate-[1deg]", "rotate-[2deg]", "rotate-[3deg]"];
+  return (
+    <div className={`bg-card p-4 pb-6 shadow-md border border-border/60 ${rotations[index % rotations.length]} animate-pulse`}>
+      <div className="aspect-[3/4] bg-border/30 mb-4" />
+      <div className="h-4 bg-border/30 rounded mb-2 mx-4" />
+      <div className="h-3 bg-border/20 rounded mx-8" />
+    </div>
+  );
+}
+
 export default function Gallery() {
   const [activeStyle, setActiveStyle] = useState("All");
   const [activeMedium, setActiveMedium] = useState("All");
+  const { artworks, loading, error } = useArtworks();
 
-  const filtered = paintings.filter((p) => {
+  const filtered = artworks.filter((p) => {
     const styleMatch = activeStyle === "All" || p.style === activeStyle;
     const mediumMatch = activeMedium === "All" || p.medium === activeMedium;
     return styleMatch && mediumMatch;
   });
+
+  const newArrivals = artworks.filter((p) => p.isNew);
 
   return (
     <div className="min-h-screen bg-background">
@@ -22,12 +36,9 @@ export default function Gallery() {
       <section className="py-20 px-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-72 h-72 bg-[#E8317A]/10 rounded-full blur-[80px] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-56 h-56 bg-[#1A3FBB]/10 rounded-full blur-[60px] pointer-events-none" />
-
-        {/* Doodle */}
         <svg className="absolute top-10 left-10 w-12 h-12 text-[#F0C040] opacity-60" viewBox="0 0 50 50" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
           <path d="M25,5 L25,45 M5,25 L45,25 M12,12 L38,38 M38,12 L12,38" />
         </svg>
-
         <div className="max-w-7xl mx-auto relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
             <span className="font-hand text-2xl text-[#E8317A] block mb-2">browse originals</span>
@@ -83,42 +94,66 @@ export default function Gallery() {
       {/* Grid */}
       <section className="py-16 px-6">
         <div className="max-w-7xl mx-auto">
-          {filtered.length === 0 ? (
-            <div className="text-center py-32">
-              <p className="font-hand text-3xl text-foreground/40">No paintings found...</p>
-              <button
-                onClick={() => { setActiveStyle("All"); setActiveMedium("All"); }}
-                className="mt-6 font-sans text-sm text-[#E8317A] underline"
-              >
-                Clear filters
-              </button>
+          {error && (
+            <div className="text-center py-16">
+              <p className="font-hand text-2xl text-[#E8317A]/70">Could not load artworks.</p>
+              <p className="font-sans text-sm text-foreground/50 mt-2">{error}</p>
             </div>
-          ) : (
+          )}
+
+          {!error && loading && (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 lg:gap-10">
+              {Array.from({ length: 8 }).map((_, i) => <ArtworkSkeleton key={i} index={i} />)}
+            </div>
+          )}
+
+          {!error && !loading && filtered.length === 0 && (
+            <div className="text-center py-32">
+              <p className="font-hand text-3xl text-foreground/40">
+                {artworks.length === 0 ? "No artworks yet — check back soon." : "No paintings found..."}
+              </p>
+              {artworks.length > 0 && (
+                <button
+                  onClick={() => { setActiveStyle("All"); setActiveMedium("All"); }}
+                  className="mt-6 font-sans text-sm text-[#E8317A] underline"
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
+          )}
+
+          {!error && !loading && filtered.length > 0 && (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 lg:gap-10" data-testid="gallery-grid">
-              {filtered.map((painting, i) => (
-                <ArtworkCard key={painting.id} artwork={painting} index={i} />
+              {filtered.map((artwork, i) => (
+                <ArtworkCard key={artwork.id} artwork={artwork} index={i} />
               ))}
             </div>
           )}
         </div>
       </section>
 
-      {/* New Arrivals Banner */}
-      <section className="py-20 px-6 bg-[#FDFAF4]">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-end justify-between mb-10">
-            <div>
-              <span className="font-hand text-xl text-[#1A3FBB]">just landed</span>
-              <h2 className="font-serif text-4xl font-bold text-foreground mt-1">New Arrivals</h2>
+      {/* New Arrivals */}
+      {(loading || newArrivals.length > 0) && (
+        <section className="py-20 px-6 bg-[#FDFAF4]">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex items-end justify-between mb-10">
+              <div>
+                <span className="font-hand text-xl text-[#1A3FBB]">just landed</span>
+                <h2 className="font-serif text-4xl font-bold text-foreground mt-1">New Arrivals</h2>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
+              {loading
+                ? Array.from({ length: 4 }).map((_, i) => <ArtworkSkeleton key={i} index={i} />)
+                : newArrivals.map((artwork, i) => (
+                    <ArtworkCard key={artwork.id} artwork={artwork} index={i} />
+                  ))
+              }
             </div>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
-            {paintings.filter(p => p.isNew).map((painting, i) => (
-              <ArtworkCard key={painting.id} artwork={painting} index={i} />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
   );
 }

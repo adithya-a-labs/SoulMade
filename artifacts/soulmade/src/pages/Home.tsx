@@ -486,13 +486,13 @@ export default function Home() {
               >
                 Explore Artworks <ArrowRight className="w-4 h-4" />
               </Link>
-              <button
-                onClick={() => setModalOpen(true)}
+              <Link
+                href="/upload"
                 data-testid="button-join-as-artist"
                 className="inline-flex items-center gap-2 border-2 border-white text-white font-sans font-semibold px-8 py-4 hover:bg-white hover:text-foreground transition-colors"
               >
-                Join as an Artist
-              </button>
+                Submit Your Work
+              </Link>
             </div>
           </motion.div>
         </div>

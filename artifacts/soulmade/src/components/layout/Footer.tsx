@@ -1,14 +1,9 @@
-import { useState } from "react";
 import { Link } from "wouter";
 import { SiInstagram, SiX } from "react-icons/si";
-import { ArtistApplicationModal } from "@/components/ui/ArtistApplicationModal";
 
 export function Footer() {
-  const [modalOpen, setModalOpen] = useState(false);
-
   return (
     <>
-      <ArtistApplicationModal open={modalOpen} onClose={() => setModalOpen(false)} />
 
       <footer className="bg-[#2D2D2D] text-[#FDFAF4] relative overflow-hidden pt-20 pb-10">
         <div className="absolute top-0 left-0 w-full h-4 bg-repeat-x opacity-20" style={{ backgroundImage: "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 10%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0,5 Q10,0 20,5 T40,5 T60,5 T80,5 T100,5%22 fill=%22none%22 stroke=%22%23FDFAF4%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E')", backgroundSize: "40px 10px" }} />
@@ -55,12 +50,13 @@ export function Footer() {
             <ul className="space-y-3 font-sans text-[#FDFAF4]/70">
               <li><a href="#" className="hover:text-tertiary hover:translate-x-2 transform inline-block transition-all">About Us</a></li>
               <li>
-                <button
-                  onClick={() => setModalOpen(true)}
-                  className="hover:text-tertiary hover:translate-x-2 transform inline-block transition-all text-left"
+                <Link
+                  href="/upload"
+                  data-testid="footer-submit-work"
+                  className="hover:text-tertiary hover:translate-x-2 transform inline-block transition-all"
                 >
-                  Join as an Artist
-                </button>
+                  Submit Your Work
+                </Link>
               </li>
               <li><a href="#" className="hover:text-tertiary hover:translate-x-2 transform inline-block transition-all">Journal</a></li>
               <li><a href="#" className="hover:text-tertiary hover:translate-x-2 transform inline-block transition-all">Contact</a></li>

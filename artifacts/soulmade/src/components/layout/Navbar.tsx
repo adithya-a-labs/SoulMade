@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Search, Heart, ShoppingCart, Menu } from "lucide-react";
+import { Search, Heart, ShoppingCart, Menu, Upload } from "lucide-react";
 
 export function Navbar() {
   return (
@@ -26,7 +26,15 @@ export function Navbar() {
           <Link href="/artists" className="text-foreground hover:text-primary transition-colors hover:-translate-y-0.5 transform inline-block">
             Artists
           </Link>
-          <span className="text-foreground/50 italic font-serif">Curated with love</span>
+          <span className="text-foreground/30">·</span>
+          <Link
+            href="/upload"
+            data-testid="nav-submit-work"
+            className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-[#E8317A] hover:text-foreground transition-colors hover:-translate-y-0.5 transform border-b border-dashed border-[#E8317A]/40 hover:border-foreground/40 pb-0.5"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            Submit Work
+          </Link>
         </div>
 
         {/* Icons */}

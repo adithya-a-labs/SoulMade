@@ -35,8 +35,8 @@ export default function Gallery() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <section className="py-20 px-6 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-72 h-72 bg-[#E8317A]/10 rounded-full blur-[80px] pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-56 h-56 bg-[#1A3FBB]/10 rounded-full blur-[60px] pointer-events-none" />
+        <div className="absolute top-0 right-0 w-72 h-72 bg-[#E8317A]/6 rounded-full pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-56 h-56 bg-[#1A3FBB]/6 rounded-full pointer-events-none" />
         <svg className="absolute top-10 left-10 w-12 h-12 text-[#F0C040] opacity-60" viewBox="0 0 50 50" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
           <path d="M25,5 L25,45 M5,25 L45,25 M12,12 L38,38 M38,12 L12,38" />
         </svg>
@@ -54,7 +54,7 @@ export default function Gallery() {
       </section>
 
       {/* Filters */}
-      <section className="px-6 pb-8 sticky top-20 z-40 bg-background/90 backdrop-blur-md border-b border-dashed border-border">
+      <section className="px-6 pb-8 sticky top-20 z-40 bg-background border-b border-dashed border-border">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-wrap gap-3 py-4">
             <span className="font-sans text-xs uppercase tracking-widest text-foreground/50 self-center mr-2 hidden md:block">Style:</span>

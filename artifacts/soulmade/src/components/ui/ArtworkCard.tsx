@@ -30,27 +30,23 @@ export function ArtworkCard({ artwork, index }: ArtworkCardProps) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.5, delay: Math.min(index * 0.08, 0.5) }}
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.3) }}
       className="group relative"
       data-testid={`artwork-card-${artwork.id}`}
     >
       <Link href="/gallery" className="block">
         <div className={`bg-card p-4 pb-6 shadow-md border border-border/60 ${randomRotation} hover:rotate-0 transition-transform duration-300 relative`}>
 
-          {/* Tape corners */}
-          <div className="absolute -top-3 -right-3 w-16 h-5 rotate-12 z-20 shadow-sm backdrop-blur-sm transform transition-transform group-hover:rotate-6">
-            <div className={`w-full h-full ${tapeColor}`} />
-          </div>
-          <div className="absolute -bottom-3 -left-3 w-14 h-5 -rotate-12 z-20 shadow-sm backdrop-blur-sm transform transition-transform group-hover:-rotate-6">
-            <div className={`w-full h-full ${tapeColor}`} />
-          </div>
+          {/* Tape corners — no backdrop-blur */}
+          <div className={`absolute -top-3 -right-3 w-16 h-5 rotate-12 z-20 ${tapeColor} border shadow-sm`} />
+          <div className={`absolute -bottom-3 -left-3 w-14 h-5 -rotate-12 z-20 ${tapeColor} border shadow-sm`} />
 
           {/* New badge */}
           {artwork.isNew && (
-            <div className="absolute -top-4 -left-4 z-30 font-hand text-xl bg-primary text-white px-3 py-1 rotate-[-10deg] shadow-lg rounded-sm border border-black/10">
+            <div className="absolute -top-4 -left-4 z-30 font-hand text-xl bg-primary text-white px-3 py-1 rotate-[-10deg] shadow-md rounded-sm border border-black/10">
               New!
             </div>
           )}
@@ -60,14 +56,13 @@ export function ArtworkCard({ artwork, index }: ArtworkCardProps) {
               <LazyImage
                 src={artwork.imageUrl}
                 alt={artwork.title}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 absolute inset-0"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03] absolute inset-0"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-border/20">
                 <span className="font-hand text-foreground/30 text-sm">No image</span>
               </div>
             )}
-            <div className="absolute inset-0 shadow-[inset_0_0_15px_rgba(0,0,0,0.1)] pointer-events-none" />
           </div>
 
           <div className="flex flex-col items-center text-center px-2">

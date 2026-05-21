@@ -52,7 +52,7 @@
   }
   .tape-corner::before {
     content: '';
-    @apply absolute -top-3 -right-3 w-12 h-4 bg-white/50 backdrop-blur-sm rotate-12 z-10 shadow-sm border border-black/5;
+    @apply absolute -top-3 -right-3 w-12 h-4 bg-white/50 rotate-12 z-10 shadow-sm border border-black/5;
   }
   
   .tape-top-center {
@@ -60,7 +60,7 @@
   }
   .tape-top-center::before {
     content: '';
-    @apply absolute -top-2 left-1/2 -translate-x-1/2 w-16 h-5 bg-white/40 backdrop-blur-md -rotate-2 z-10 shadow-sm border border-black/5;
+    @apply absolute -top-2 left-1/2 -translate-x-1/2 w-16 h-5 bg-white/40 -rotate-2 z-10 shadow-sm border border-black/5;
   }
 
   .blob-primary {

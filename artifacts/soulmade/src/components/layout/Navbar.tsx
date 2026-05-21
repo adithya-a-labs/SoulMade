@@ -12,7 +12,7 @@ export function Navbar() {
   }
 
   return (
-    <nav className="sticky top-0 z-50 bg-[#F5F0E8]/80 backdrop-blur-md border-b border-border border-dashed">
+    <nav className="sticky top-0 z-50 bg-[#F5F0E8] border-b border-border border-dashed">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
 
         {/* Mobile Menu */}
@@ -29,10 +29,10 @@ export function Navbar() {
 
         {/* Desktop Nav */}
         <div className="hidden md:flex items-center space-x-8 font-sans font-medium text-sm">
-          <Link href="/gallery" className="text-foreground hover:text-primary transition-colors hover:-translate-y-0.5 transform inline-block">
+          <Link href="/gallery" className="text-foreground hover:text-primary transition-colors">
             Gallery
           </Link>
-          <Link href="/artists" className="text-foreground hover:text-primary transition-colors hover:-translate-y-0.5 transform inline-block">
+          <Link href="/artists" className="text-foreground hover:text-primary transition-colors">
             Artists
           </Link>
 
@@ -43,7 +43,7 @@ export function Navbar() {
                 <Link
                   href="/upload"
                   data-testid="nav-submit-work"
-                  className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-[#E8317A] hover:text-foreground transition-colors hover:-translate-y-0.5 transform border-b border-dashed border-[#E8317A]/40 hover:border-foreground/40 pb-0.5"
+                  className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-[#E8317A] hover:text-foreground transition-colors border-b border-dashed border-[#E8317A]/40 hover:border-foreground/40 pb-0.5"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   Submit Work
@@ -56,7 +56,7 @@ export function Navbar() {
               <Link
                 href="/signup"
                 data-testid="nav-submit-work"
-                className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-[#E8317A] hover:text-foreground transition-colors hover:-translate-y-0.5 transform border-b border-dashed border-[#E8317A]/40 hover:border-foreground/40 pb-0.5"
+                className="inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-[#E8317A] hover:text-foreground transition-colors border-b border-dashed border-[#E8317A]/40 hover:border-foreground/40 pb-0.5"
               >
                 <Upload className="w-3.5 h-3.5" />
                 Submit Work
@@ -67,15 +67,15 @@ export function Navbar() {
 
         {/* Icons */}
         <div className="flex items-center space-x-4 md:space-x-5">
-          <button className="text-foreground hover:text-primary transition-colors relative group">
-            <Search className="w-5 h-5 group-hover:scale-110 transform transition-transform" />
+          <button className="text-foreground hover:text-primary transition-colors relative">
+            <Search className="w-5 h-5" />
           </button>
-          <button className="text-foreground hover:text-primary transition-colors relative group hidden md:block">
-            <Heart className="w-5 h-5 group-hover:scale-110 transform transition-transform" />
+          <button className="text-foreground hover:text-primary transition-colors relative hidden md:block">
+            <Heart className="w-5 h-5" />
             <span className="absolute -top-2 -right-2 bg-secondary text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">3</span>
           </button>
-          <button className="text-foreground hover:text-primary transition-colors relative group">
-            <ShoppingCart className="w-5 h-5 group-hover:scale-110 transform transition-transform" />
+          <button className="text-foreground hover:text-primary transition-colors relative">
+            <ShoppingCart className="w-5 h-5" />
           </button>
 
           {user ? (

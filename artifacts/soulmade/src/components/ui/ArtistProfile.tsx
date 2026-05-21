@@ -21,7 +21,7 @@ export function ArtistProfile({ artist, index }: ArtistProfileProps) {
     <motion.div
       initial={{ opacity: 0, scale: 0.92, y: 16 }}
       whileInView={{ opacity: 1, scale: 1, y: 0 }}
-      viewport={{ once: true, margin: "-30px" }}
+      viewport={{ once: true, amount: 0.05 }}
       transition={{
         duration: 0.6,
         delay: Math.min(index * 0.12, 0.5),

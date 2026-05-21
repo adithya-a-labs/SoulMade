@@ -18,23 +18,38 @@ export function useArtists() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetch() {
-      const { data, error: err } = await supabase
-        .from("artists")
-        .select("*")
-        .eq("approved", true)
-        .order("created_at", { ascending: false });
+    let cancelled = false;
 
-      if (err) {
-        console.error("[Supabase] artists fetch error:", err);
-        setError(err.message);
-      } else {
-        console.log("[Supabase] artists:", data);
-        setArtists(data as Artist[]);
+    async function fetchArtists() {
+      console.log("[Artists] fetch start");
+      try {
+        const { data, error: err } = await supabase
+          .from("artists")
+          .select("*")
+          .eq("approved", true)
+          .order("created_at", { ascending: false });
+
+        if (cancelled) return;
+
+        if (err) {
+          console.error("[Artists] fetch error:", err.message, err);
+          setError(err.message);
+        } else {
+          console.log("[Artists] fetch success — count:", data?.length ?? 0);
+          setArtists(data as Artist[]);
+        }
+      } catch (e) {
+        if (cancelled) return;
+        const msg = e instanceof Error ? e.message : String(e);
+        console.error("[Artists] unexpected error:", msg);
+        setError(msg);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-      setLoading(false);
     }
-    fetch();
+
+    fetchArtists();
+    return () => { cancelled = true; };
   }, []);
 
   return { artists, loading, error };

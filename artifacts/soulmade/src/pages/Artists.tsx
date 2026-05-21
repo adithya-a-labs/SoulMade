@@ -28,7 +28,7 @@ export default function Artists() {
   const { artists, loading, error } = useArtists();
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" style={{ overflowX: "clip" }}>
       <ArtistApplicationModal open={modalOpen} onClose={() => setModalOpen(false)} />
 
       {/* Header */}

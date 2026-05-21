@@ -69,7 +69,7 @@ export default function Home() {
   const spotlight = artists[0] ?? null;
 
   return (
-    <div className="overflow-x-hidden">
+    <div>
       <ArtistApplicationModal open={modalOpen} onClose={() => setModalOpen(false)} />
 
       {/* ─── HERO ─── */}

@@ -147,20 +147,14 @@ export default function Gallery() {
           )}
 
           {!error && !loading && filtered.length > 0 && (
-            <motion.div
+            <div
               className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 lg:gap-10"
               data-testid="gallery-grid"
-              initial="hidden"
-              animate="visible"
-              variants={{
-                hidden: {},
-                visible: { transition: { staggerChildren: 0.06 } },
-              }}
             >
               {filtered.map((artwork, i) => (
                 <ArtworkCard key={artwork.id} artwork={artwork} index={i} />
               ))}
-            </motion.div>
+            </div>
           )}
         </div>
       </section>

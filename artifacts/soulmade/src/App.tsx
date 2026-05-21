@@ -10,6 +10,9 @@ import Gallery from "@/pages/Gallery";
 import Artists from "@/pages/Artists";
 import AdminArtists from "@/pages/AdminArtists";
 import ArtworkUpload from "@/pages/ArtworkUpload";
+import ArtworkDetail from "@/pages/ArtworkDetail";
+import Checkout from "@/pages/Checkout";
+import OrderConfirmed from "@/pages/OrderConfirmed";
 import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
 import Studio from "@/pages/Studio";
@@ -51,6 +54,10 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />
 
+      {/* Checkout flow — no Navbar/Footer (immersive) */}
+      <Route path="/checkout/:id" component={Checkout} />
+      <Route path="/order-confirmed" component={OrderConfirmed} />
+
       {/* Public site */}
       <Route>
         <div className="min-h-screen flex flex-col">
@@ -60,6 +67,7 @@ function Router() {
               <Route path="/" component={Home} />
               <Route path="/gallery" component={Gallery} />
               <Route path="/artists" component={Artists} />
+              <Route path="/artwork/:id" component={ArtworkDetail} />
               <Route path="/studio" component={Studio} />
               <Route path="/upload" component={ProtectedUpload} />
               <Route component={NotFound} />

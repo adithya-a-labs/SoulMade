@@ -7,8 +7,11 @@ export interface Artwork {
   medium: string;
   artistName: string;
   price: string;
+  priceRaw: number;
   style: string;
   imageUrl: string;
+  description: string;
+  dimensions: string;
 }
 
 interface SupabaseArtwork {
@@ -19,10 +22,13 @@ interface SupabaseArtwork {
   price: string | number;
   style?: string;
   image_url: string;
+  description?: string;
+  dimensions?: string;
 }
 
 function mapArtwork(row: SupabaseArtwork): Artwork {
   const rawPrice = row.price;
+  const priceRaw = typeof rawPrice === "number" ? rawPrice : parseFloat(String(rawPrice)) || 0;
   const price =
     typeof rawPrice === "number"
       ? `₹${rawPrice.toLocaleString("en-IN")}`
@@ -34,8 +40,11 @@ function mapArtwork(row: SupabaseArtwork): Artwork {
     medium: row.medium ?? "",
     artistName: row.artist_name ?? "",
     price,
+    priceRaw,
     style: row.style ?? "",
     imageUrl: row.image_url ?? "",
+    description: row.description ?? "",
+    dimensions: row.dimensions ?? "",
   };
 }
 
@@ -46,6 +55,7 @@ export function useArtworks() {
 
   useEffect(() => {
     async function fetch() {
+      console.log("[Artworks] fetch start");
       const { data, error: err } = await supabase
         .from("artworks")
         .select("*")
@@ -64,4 +74,31 @@ export function useArtworks() {
   }, []);
 
   return { artworks, loading, error };
+}
+
+export function useArtwork(id: string) {
+  const [artwork, setArtwork] = useState<Artwork | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    async function fetch() {
+      const { data, error: err } = await supabase
+        .from("artworks")
+        .select("*")
+        .eq("id", id)
+        .single();
+
+      if (err) {
+        setError(err.message);
+      } else if (data) {
+        setArtwork(mapArtwork(data as SupabaseArtwork));
+      }
+      setLoading(false);
+    }
+    fetch();
+  }, [id]);
+
+  return { artwork, loading, error };
 }

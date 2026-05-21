@@ -37,7 +37,7 @@ export function ArtworkCard({ artwork, index }: ArtworkCardProps) {
       className="group relative"
       data-testid={`artwork-card-${artwork.id}`}
     >
-      <Link href="/gallery" className="block">
+      <Link href={`/artwork/${artwork.id}`} className="block">
         <div className={`bg-card p-4 pb-6 shadow-md border border-border/60 ${randomRotation} hover:rotate-0 transition-transform duration-300 relative`}>
 
           {/* Tape corners — no backdrop-blur */}

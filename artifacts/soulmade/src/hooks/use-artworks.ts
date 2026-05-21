@@ -9,7 +9,6 @@ export interface Artwork {
   price: string;
   style: string;
   imageUrl: string;
-  isNew?: boolean;
 }
 
 interface SupabaseArtwork {
@@ -20,7 +19,6 @@ interface SupabaseArtwork {
   price: string | number;
   style?: string;
   image_url: string;
-  is_new?: boolean;
 }
 
 function mapArtwork(row: SupabaseArtwork): Artwork {
@@ -38,7 +36,6 @@ function mapArtwork(row: SupabaseArtwork): Artwork {
     price,
     style: row.style ?? "",
     imageUrl: row.image_url ?? "",
-    isNew: row.is_new ?? false,
   };
 }
 

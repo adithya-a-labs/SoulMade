@@ -167,7 +167,6 @@ export default function ArtworkUpload() {
           medium: form.medium.trim() || null,
           dimensions: form.dimensions.trim() || null,
           image_url: imageUrl,
-          is_new: true,
         })
         .select("id")
         .single();

@@ -185,9 +185,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error: "An account with this email already exists. Please sign in instead." };
     }
 
-    // Attempt to insert the artist row immediately.
-    // This succeeds if email confirmation is disabled (session is available).
-    // If confirmation is required (no session), this may be blocked by RLS —
+    // The SIGNED_IN event fires immediately (when email confirmation is disabled)
+    // and may have already created the artist row before this point.
+    // Check first to avoid duplicates.
+    const alreadyExists = await fetchArtistByEmail(email.trim().toLowerCase());
+    if (alreadyExists) {
+      console.log("[Auth] Artist row already created by SIGNED_IN event — skipping duplicate insert");
+      const needsConfirmation = !data.session;
+      return { needsConfirmation };
+    }
+
+    // Attempt to insert the artist row.
+    // If email confirmation is required (no session), this may be blocked by RLS —
     // the SIGNED_IN handler above will retry with the authenticated session.
     const result = await createArtistRow({
       name,

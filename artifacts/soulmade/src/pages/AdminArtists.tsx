@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
-import { CheckCircle, Clock, Loader2, User } from "lucide-react";
+import { supabaseAdmin, hasServiceRole } from "@/lib/supabase-admin";
+import { CheckCircle, Clock, Loader2, User, RefreshCw, AlertTriangle } from "lucide-react";
 
 interface Artist {
   id: string;
@@ -19,26 +19,35 @@ export default function AdminArtists() {
   const [error, setError] = useState<string | null>(null);
   const [approvingId, setApprovingId] = useState<string | null>(null);
 
-  useEffect(() => {
-    async function load() {
-      const { data, error: err } = await supabase
-        .from("artists")
-        .select("*")
-        .order("created_at", { ascending: false });
+  async function load() {
+    setLoading(true);
+    setError(null);
+    console.log("[Admin] Fetching artists — service role key present:", hasServiceRole);
 
-      if (err) {
-        setError(err.message);
-      } else {
-        setArtists(data as Artist[]);
-      }
-      setLoading(false);
+    const { data, error: err } = await supabaseAdmin
+      .from("artists")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    console.log("[Admin] Fetch result:", {
+      count: data?.length ?? 0,
+      error: err ? { message: err.message, code: err.code, details: err.details } : null,
+      rows: data?.map((a: Artist) => ({ id: a.id, name: a.name, email: a.email, approved: a.approved })),
+    });
+
+    if (err) {
+      setError(err.message);
+    } else {
+      setArtists((data as Artist[]) ?? []);
     }
-    load();
-  }, []);
+    setLoading(false);
+  }
+
+  useEffect(() => { load(); }, []);
 
   async function approve(id: string) {
     setApprovingId(id);
-    const { error: err } = await supabase
+    const { error: err } = await supabaseAdmin
       .from("artists")
       .update({ approved: true })
       .eq("id", id);
@@ -65,16 +74,26 @@ export default function AdminArtists() {
             <p className="font-hand text-[#E8317A] text-xl mb-0.5">admin panel</p>
             <h1 className="font-serif text-3xl font-bold">Artist Applications</h1>
           </div>
-          <div className="flex gap-6 text-sm font-sans">
+          <div className="flex items-center gap-6 text-sm font-sans">
             <div className="text-center">
               <div className="text-2xl font-bold text-[#F0C040]">{pending.length}</div>
               <div className="text-white/60 uppercase tracking-widest text-xs">Pending</div>
             </div>
-            <div className="w-px bg-white/20" />
+            <div className="w-px bg-white/20 self-stretch" />
             <div className="text-center">
               <div className="text-2xl font-bold text-[#7A8C3E]">{approved.length}</div>
               <div className="text-white/60 uppercase tracking-widest text-xs">Approved</div>
             </div>
+            <div className="w-px bg-white/20 self-stretch" />
+            <button
+              onClick={load}
+              disabled={loading}
+              className="flex items-center gap-1.5 text-white/60 hover:text-white transition-colors disabled:opacity-40"
+              title="Refresh"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+              <span className="text-xs uppercase tracking-widest">Refresh</span>
+            </button>
           </div>
         </div>
       </div>

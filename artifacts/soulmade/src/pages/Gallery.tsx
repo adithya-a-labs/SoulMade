@@ -28,7 +28,8 @@ export default function Gallery() {
     return styleMatch && mediumMatch;
   });
 
-  const newArrivals = artworks.filter((p) => p.isNew);
+  const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
+  const newArrivals = artworks.filter((p) => (p as any).created_at >= threeDaysAgo);
 
   return (
     <div className="min-h-screen bg-background">

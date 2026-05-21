@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { ArrowRight, Star, User } from "lucide-react";
 import { ArtworkCard } from "@/components/ui/ArtworkCard";
 import { ArtistProfile } from "@/components/ui/ArtistProfile";
+import { LazyImage } from "@/components/ui/LazyImage";
 import { useArtworks } from "@/hooks/use-artworks";
 import { useArtists } from "@/hooks/use-artists";
 import { ArtistApplicationModal } from "@/components/ui/ArtistApplicationModal";
@@ -140,7 +141,9 @@ export default function Home() {
             <div className="relative w-[340px] lg:w-[400px]">
               <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-20 h-6 bg-white/50 border border-black/10 -rotate-3 z-20 shadow-sm backdrop-blur-sm" />
               <div className="bg-card p-4 pb-14 shadow-2xl border border-border rotate-[3deg] relative">
-                <img src={heroImg} alt="Featured artwork" className="w-full aspect-[3/4] object-cover object-center" />
+                <div className="relative w-full aspect-[3/4] overflow-hidden">
+                  <LazyImage src={heroImg} alt="Featured artwork" eager className="absolute inset-0 w-full h-full object-cover object-center" />
+                </div>
                 <div className="absolute inset-0 shadow-[inset_0_0_20px_rgba(0,0,0,0.08)] pointer-events-none" />
                 <div className="absolute bottom-4 left-4 right-4">
                   <p className="font-hand text-xl text-foreground/80">Featured Collection</p>
@@ -280,7 +283,9 @@ export default function Home() {
                 <div className="absolute left-0 top-0 w-[75%] tape-top-center">
                   <div className="bg-card p-3 pb-10 shadow-xl border border-border rotate-[-2deg]">
                     {spotlight.profile_image ? (
-                      <img src={spotlight.profile_image} alt="Artist in studio" className="w-full aspect-[4/3] object-cover" />
+                      <div className="relative w-full aspect-[4/3] overflow-hidden">
+                        <LazyImage src={spotlight.profile_image} alt="Artist in studio" className="absolute inset-0 w-full h-full object-cover" />
+                      </div>
                     ) : (
                       <div className="w-full aspect-[4/3] bg-border/20 flex items-center justify-center">
                         <User className="w-12 h-12 text-foreground/20" />
@@ -292,7 +297,9 @@ export default function Home() {
                   <div className="bg-white p-2 pb-8 shadow-2xl border border-border/40 rotate-[4deg]">
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-14 h-5 bg-white/60 border border-black/5 rotate-[-1deg] z-20 shadow-sm" />
                     {spotlight.profile_image ? (
-                      <img src={spotlight.profile_image} alt={spotlight.name} className="w-full aspect-[3/4] object-cover grayscale-[15%]" />
+                      <div className="relative w-full aspect-[3/4] overflow-hidden">
+                        <LazyImage src={spotlight.profile_image} alt={spotlight.name} className="absolute inset-0 w-full h-full object-cover grayscale-[15%]" />
+                      </div>
                     ) : (
                       <div className="w-full aspect-[3/4] bg-border/20 flex items-center justify-center">
                         <User className="w-10 h-10 text-foreground/20" />
@@ -432,11 +439,13 @@ export default function Home() {
                         <div className={`absolute -top-3 ${tapePositions[i]} w-14 h-5 ${tapeColors[i]} border z-10 shadow-sm`} />
                         <div className="bg-card p-2 pb-10 shadow-lg border border-border/50 group-hover:shadow-xl transition-shadow duration-300">
                           {artwork.imageUrl ? (
-                            <img
-                              src={artwork.imageUrl}
-                              alt={artwork.title}
-                              className="w-full aspect-[3/4] object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-500"
-                            />
+                            <div className="relative w-full aspect-[3/4] overflow-hidden">
+                              <LazyImage
+                                src={artwork.imageUrl}
+                                alt={artwork.title}
+                                className="absolute inset-0 w-full h-full object-cover grayscale-[10%] group-hover:grayscale-0 transition-all duration-500"
+                              />
+                            </div>
                           ) : (
                             <div className="w-full aspect-[3/4] bg-border/20" />
                           )}

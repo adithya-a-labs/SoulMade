@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "wouter";
+import { LazyImage } from "@/components/ui/LazyImage";
 
 interface ArtworkCardProps {
   artwork: {
@@ -56,10 +57,10 @@ export function ArtworkCard({ artwork, index }: ArtworkCardProps) {
 
           <div className="overflow-hidden mb-4 relative aspect-[3/4] bg-muted">
             {artwork.imageUrl ? (
-              <img
+              <LazyImage
                 src={artwork.imageUrl}
                 alt={artwork.title}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 absolute inset-0"
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-border/20">

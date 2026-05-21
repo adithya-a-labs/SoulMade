@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { User } from "lucide-react";
+import { LazyImage } from "@/components/ui/LazyImage";
 
 interface ArtistProfileProps {
   artist: {
@@ -30,10 +31,10 @@ export function ArtistProfile({ artist, index }: ArtistProfileProps) {
 
         <div className="aspect-square w-full bg-muted overflow-hidden mb-4 relative">
           {artist.profile_image ? (
-            <img
+            <LazyImage
               src={artist.profile_image}
               alt={artist.name}
-              className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-500"
+              className="absolute inset-0 w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 transition-all duration-500"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-border/20">

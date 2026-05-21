@@ -9,11 +9,12 @@ interface LazyImageProps {
 }
 
 /**
- * Drop-in replacement for <img> with:
- * - lazy loading (below-fold images skip network until visible)
+ * Drop-in <img> with:
+ * - lazy loading (native, skips network until in view)
  * - async decoding (doesn't block main thread)
  * - skeleton placeholder (prevents layout shift)
- * - smooth fade-in once fully loaded
+ * - blur-up reveal: starts blurred + slightly zoomed, sharpens on load
+ * - graceful fade-in once decoded
  */
 export function LazyImage({
   src,
@@ -38,7 +39,15 @@ export function LazyImage({
         loading={eager ? "eager" : "lazy"}
         decoding="async"
         onLoad={() => setLoaded(true)}
-        className={`transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"} ${className}`}
+        className={`
+          transition-all duration-700 ease-out
+          ${loaded
+            ? "opacity-100 blur-0 scale-100"
+            : "opacity-0 blur-[6px] scale-[1.03]"
+          }
+          ${className}
+        `}
+        style={{ willChange: loaded ? "auto" : "opacity, filter, transform" }}
       />
     </>
   );

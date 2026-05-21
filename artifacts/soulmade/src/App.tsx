@@ -1,4 +1,5 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { AnimatePresence, motion } from "framer-motion";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -15,9 +16,15 @@ import Signup from "@/pages/Signup";
 import Studio from "@/pages/Studio";
 import NotFound from "@/pages/not-found";
 import { useEffect } from "react";
-import { useLocation } from "wouter";
 
 const queryClient = new QueryClient();
+
+const pageTransition = {
+  initial: { opacity: 0, y: 14 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -8 },
+  transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] },
+};
 
 function ProtectedUpload() {
   const { user, artist, loading } = useAuth();
@@ -41,6 +48,35 @@ function ProtectedUpload() {
   return <ArtworkUpload />;
 }
 
+function PublicLayout() {
+  const [location] = useLocation();
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="flex-1">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={location}
+            {...pageTransition}
+            style={{ minHeight: "100%" }}
+          >
+            <Switch>
+              <Route path="/" component={Home} />
+              <Route path="/gallery" component={Gallery} />
+              <Route path="/artists" component={Artists} />
+              <Route path="/studio" component={Studio} />
+              <Route path="/upload" component={ProtectedUpload} />
+              <Route component={NotFound} />
+            </Switch>
+          </motion.div>
+        </AnimatePresence>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
 function Router() {
   return (
     <Switch>
@@ -51,23 +87,8 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />
 
-      {/* Public site */}
-      <Route>
-        <div className="min-h-screen flex flex-col">
-          <Navbar />
-          <main className="flex-1">
-            <Switch>
-              <Route path="/" component={Home} />
-              <Route path="/gallery" component={Gallery} />
-              <Route path="/artists" component={Artists} />
-              <Route path="/studio" component={Studio} />
-              <Route path="/upload" component={ProtectedUpload} />
-              <Route component={NotFound} />
-            </Switch>
-          </main>
-          <Footer />
-        </div>
-      </Route>
+      {/* Public site with page transitions */}
+      <Route component={PublicLayout} />
     </Switch>
   );
 }

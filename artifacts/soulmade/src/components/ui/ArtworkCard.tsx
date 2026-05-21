@@ -37,19 +37,20 @@ export function ArtworkCard({ artwork, index }: ArtworkCardProps) {
   const tapeColor = TAPE_COLORS[index % TAPE_COLORS.length];
 
   return (
+    /* Outer wrapper: always visible, slides up from y on mount with stagger delay */
     <motion.div
-      initial={{ opacity: 0, y: 32 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.05 }}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: 0.6,
-        delay: Math.min(index * 0.07, 0.45),
+        duration: 0.5,
+        delay: Math.min(index * 0.06, 0.42),
         ease: [0.22, 1, 0.36, 1],
       }}
       className="group relative"
       data-testid={`artwork-card-${artwork.id}`}
     >
       <Link href="/gallery" className="block">
+        {/* Inner polaroid: handles hover lift */}
         <motion.div
           className={`bg-card p-4 pb-6 shadow-md border border-border/60 ${rotation} relative cursor-pointer`}
           whileHover={{
@@ -62,15 +63,12 @@ export function ArtworkCard({ artwork, index }: ArtworkCardProps) {
         >
           {/* Tape corners */}
           <div
-            className={`absolute -top-3 -right-3 w-16 h-5 rotate-12 z-20 shadow-sm backdrop-blur-sm
-              transition-transform duration-300 group-hover:rotate-6 border ${tapeColor}`}
+            className={`absolute -top-3 -right-3 w-16 h-5 rotate-12 z-20 shadow-sm border ${tapeColor}`}
           />
           <div
-            className={`absolute -bottom-3 -left-3 w-14 h-5 -rotate-12 z-20 shadow-sm backdrop-blur-sm
-              transition-transform duration-300 group-hover:-rotate-6 border ${tapeColor}`}
+            className={`absolute -bottom-3 -left-3 w-14 h-5 -rotate-12 z-20 shadow-sm border ${tapeColor}`}
           />
 
-          {/* New badge */}
           {artwork.isNew && (
             <div className="absolute -top-4 -left-4 z-30 font-hand text-xl bg-primary text-white px-3 py-1 rotate-[-10deg] shadow-lg rounded-sm border border-black/10">
               New!
@@ -83,20 +81,19 @@ export function ArtworkCard({ artwork, index }: ArtworkCardProps) {
               <LazyImage
                 src={artwork.imageUrl}
                 alt={artwork.title}
-                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.07] absolute inset-0"
+                className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-700 ease-out"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-border/20">
+              <div className="absolute inset-0 w-full h-full flex items-center justify-center bg-border/20">
                 <span className="font-hand text-foreground/30 text-sm">No image</span>
               </div>
             )}
-            {/* Subtle warm overlay that fades in on hover */}
-            <div className="absolute inset-0 bg-[#E8317A]/0 group-hover:bg-[#E8317A]/5 transition-colors duration-500 pointer-events-none" />
             <div className="absolute inset-0 shadow-[inset_0_0_15px_rgba(0,0,0,0.1)] pointer-events-none" />
           </div>
 
+          {/* Text */}
           <div className="flex flex-col items-center text-center px-2">
-            <h3 className="font-serif text-xl font-bold text-foreground mb-1 leading-tight transition-colors duration-300 group-hover:text-[#1A3FBB]">
+            <h3 className="font-serif text-xl font-bold text-foreground mb-1 leading-tight group-hover:text-[#1A3FBB] transition-colors duration-300">
               {artwork.title}
             </h3>
             {artwork.artistName && (
@@ -104,7 +101,7 @@ export function ArtworkCard({ artwork, index }: ArtworkCardProps) {
                 {artwork.artistName}
               </p>
             )}
-            <div className="w-8 h-px bg-border mb-3 transition-all duration-300 group-hover:w-16 group-hover:bg-[#E8317A]/40" />
+            <div className="w-8 h-px bg-border mb-3 group-hover:w-16 group-hover:bg-[#E8317A]/40 transition-all duration-300" />
             <div className="flex justify-between items-center w-full mt-2">
               <span className="font-sans text-sm italic text-foreground/70">
                 {artwork.medium}

@@ -155,16 +155,12 @@ export default function ArtworkUpload() {
       setStatus("saving");
       setUploadProgress(90);
 
-      // 3. Find selected artist name
-      const selectedArtist = artists.find((a) => a.id === form.artistId);
-
-      // 4. Insert into artworks table
+      // 3. Insert into artworks table
       const priceNum = parseFloat(form.price.replace(/[^0-9.]/g, ""));
       const { data: inserted, error: insertErr } = await supabase
         .from("artworks")
         .insert({
           artist_id: form.artistId,
-          artist_name: selectedArtist?.name ?? "",
           title: form.title.trim(),
           description: form.description.trim() || null,
           price: priceNum,

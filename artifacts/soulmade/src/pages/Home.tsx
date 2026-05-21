@@ -113,16 +113,15 @@ export default function Home() {
               </Link>
             </motion.div>
 
-            <motion.div variants={itemVariants} className="flex gap-10 border-t border-dashed border-border pt-8">
+            <motion.div variants={itemVariants} className="flex flex-wrap gap-8 border-t border-dashed border-border pt-8">
               {[
-                { value: "120+", label: "Emerging Artists" },
-                { value: "850+", label: "Original Paintings" },
-                { value: "25+", label: "Countries" },
-              ].map((stat) => (
-                <div key={stat.label} className="text-center" data-testid={`stat-${stat.label.toLowerCase().replace(/\s/g, "-")}`}>
-                  <div className="font-serif text-3xl font-bold text-foreground">{stat.value}</div>
-                  <div className="font-sans text-xs text-foreground/60 mt-1 uppercase tracking-widest">{stat.label}</div>
-                </div>
+                "Made slowly.",
+                "Shared honestly.",
+                "Collected meaningfully.",
+              ].map((phrase) => (
+                <p key={phrase} className="font-serif text-base italic text-foreground/55">
+                  {phrase}
+                </p>
               ))}
             </motion.div>
           </motion.div>

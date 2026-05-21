@@ -113,15 +113,20 @@ export default function Home() {
               </Link>
             </motion.div>
 
-            <motion.div variants={itemVariants} className="flex flex-wrap gap-8 border-t border-dashed border-border pt-8">
+            <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-dashed border-border pt-8">
               {[
                 "Made slowly.",
                 "Shared honestly.",
                 "Collected meaningfully.",
-              ].map((phrase) => (
-                <p key={phrase} className="font-serif text-base italic text-foreground/55">
-                  {phrase}
-                </p>
+              ].map((phrase, i) => (
+                <span key={phrase} className="flex items-center gap-8">
+                  <p className="font-serif text-lg italic text-foreground/75 leading-none tracking-wide">
+                    {phrase}
+                  </p>
+                  {i < 2 && (
+                    <span className="w-1 h-1 rounded-full bg-[#E8317A]/50 flex-shrink-0" />
+                  )}
+                </span>
               ))}
             </motion.div>
           </motion.div>

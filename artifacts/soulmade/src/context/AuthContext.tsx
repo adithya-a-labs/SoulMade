@@ -1,5 +1,5 @@
 // @refresh reset
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 
@@ -34,12 +34,7 @@ async function fetchArtistByEmail(email: string): Promise<ArtistProfile | null> 
     .maybeSingle();
 
   if (error) {
-    console.error("[Auth] fetchArtistByEmail error:", {
-      message: error.message,
-      code: error.code,
-      details: error.details,
-      hint: error.hint,
-    });
+    console.error("[Auth] fetchArtistByEmail error:", error.message);
     return null;
   }
   return data as ArtistProfile | null;
@@ -50,7 +45,7 @@ async function createArtistRow(opts: {
   email: string;
   auth_user_id: string;
 }): Promise<{ ok: boolean; error?: string }> {
-  console.log("[Auth] Creating artist row:", opts);
+  console.log("[Auth] Creating artist row:", opts.email);
 
   const { error } = await supabase.from("artists").insert({
     name: opts.name.trim(),
@@ -60,16 +55,11 @@ async function createArtistRow(opts: {
   });
 
   if (error) {
-    console.error("[Auth] Artist insert failed:", {
-      message: error.message,
-      code: error.code,
-      details: error.details,
-      hint: error.hint,
-    });
+    console.error("[Auth] Artist insert failed:", error.message, error.code);
     return { ok: false, error: error.message };
   }
 
-  console.log("[Auth] Artist row created successfully for:", opts.email);
+  console.log("[Auth] Artist row created:", opts.email);
   return { ok: true };
 }
 
@@ -79,6 +69,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [artist, setArtist] = useState<ArtistProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Track the access token of the last session we fully processed.
+  // Supabase fires SIGNED_IN / TOKEN_REFRESHED on every Vite HMR reconnect
+  // for an already-active session. We skip those to avoid waterfall re-fetches.
+  const processedTokenRef = useRef<string | null>(null);
+
   async function loadArtist(email: string) {
     const a = await fetchArtistByEmail(email);
     setArtist(a);
@@ -86,22 +81,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
+    // 1. Restore session synchronously from storage on first mount
     supabase.auth.getSession().then(async ({ data: { session } }) => {
-      console.log("[Auth] Initial session:", session ? `user=${session.user.email}` : "none");
       setSession(session);
       setUser(session?.user ?? null);
       if (session?.user?.email) {
+        processedTokenRef.current = session.access_token;
         await loadArtist(session.user.email);
       }
       setLoading(false);
     });
 
+    // 2. Subscribe to auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        console.log("[Auth] State change:", event, {
-          userId: session?.user?.id,
-          email: session?.user?.email,
-        });
+        // Deduplicate: Vite HMR reconnects re-fire SIGNED_IN / TOKEN_REFRESHED
+        // for the exact same session. Skip processing if the token hasn't changed.
+        if (
+          (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") &&
+          session?.access_token &&
+          session.access_token === processedTokenRef.current
+        ) {
+          return;
+        }
+
+        if (session?.access_token) {
+          processedTokenRef.current = session.access_token;
+        } else {
+          processedTokenRef.current = null;
+        }
 
         setSession(session);
         setUser(session?.user ?? null);
@@ -109,13 +117,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (session?.user?.email) {
           let a = await loadArtist(session.user.email);
 
-          // After email confirmation the user signs in for the first time —
-          // if no artist row exists yet (insert was blocked by RLS with anon key),
-          // create it now using the authenticated session.
+          // First SIGNED_IN after email confirmation — artist row may not exist yet
+          // (anon-key insert was blocked by RLS). Create it now with the authed session.
           if (!a && event === "SIGNED_IN") {
             const nameFromMeta = session.user.user_metadata?.name as string | undefined;
             if (nameFromMeta) {
-              console.log("[Auth] No artist row found after SIGNED_IN — creating now with authenticated session");
               const result = await createArtistRow({
                 name: nameFromMeta,
                 email: session.user.email,
@@ -140,64 +146,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function signIn(email: string, password: string) {
-    console.log("[Auth] signIn attempt:", email);
-
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
-      console.error("[Auth] signIn error:", {
-        message: error.message,
-        code: (error as any).code,
-        status: error.status,
-      });
+      console.error("[Auth] signIn error:", error.message);
       return { error: error.message };
     }
 
-    console.log("[Auth] signIn success:", { userId: data.user?.id, email: data.user?.email });
+    console.log("[Auth] signIn success:", data.user?.email);
     return {};
   }
 
   async function signUp(name: string, email: string, password: string) {
-    console.log("[Auth] signUp attempt:", { name, email });
+    console.log("[Auth] signUp:", email);
 
-    // Store name in auth user metadata so we can create the artist row
-    // even if email confirmation is required (via SIGNED_IN event).
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: { data: { name } },
     });
 
-    console.log("[Auth] signUp result:", {
-      userId: data.user?.id,
-      sessionExists: !!data.session,
-      identitiesCount: data.user?.identities?.length,
-      error: error
-        ? { message: error.message, code: (error as any).code, status: error.status }
-        : null,
-    });
-
     if (error) return { error: error.message };
     if (!data.user) return { error: "Signup failed. Please try again." };
 
-    // If identities is empty, this email is already registered
     if (data.user.identities?.length === 0) {
       return { error: "An account with this email already exists. Please sign in instead." };
     }
 
-    // The SIGNED_IN event fires immediately (when email confirmation is disabled)
-    // and may have already created the artist row before this point.
-    // Check first to avoid duplicates.
+    // The SIGNED_IN event may have already created the artist row — check first
     const alreadyExists = await fetchArtistByEmail(email.trim().toLowerCase());
     if (alreadyExists) {
-      console.log("[Auth] Artist row already created by SIGNED_IN event — skipping duplicate insert");
-      const needsConfirmation = !data.session;
-      return { needsConfirmation };
+      return { needsConfirmation: !data.session };
     }
 
-    // Attempt to insert the artist row.
-    // If email confirmation is required (no session), this may be blocked by RLS —
-    // the SIGNED_IN handler above will retry with the authenticated session.
     const result = await createArtistRow({
       name,
       email,
@@ -211,21 +192,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         (result.error ?? "").toLowerCase().includes("permission");
 
       if (!isRlsBlock) {
-        // Hard failure — roll back the auth user
         await supabase.auth.signOut();
         return { error: `Could not create your artist profile: ${result.error}` };
       }
-
-      console.warn("[Auth] Artist insert blocked (likely RLS with no session) — will retry on SIGNED_IN event");
     }
 
-    const needsConfirmation = !data.session;
-    return { needsConfirmation };
+    return { needsConfirmation: !data.session };
   }
 
   async function signOut() {
-    console.log("[Auth] Signing out");
     await supabase.auth.signOut();
+    processedTokenRef.current = null;
     setArtist(null);
     setUser(null);
     setSession(null);

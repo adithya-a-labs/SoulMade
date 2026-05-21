@@ -12,29 +12,55 @@ export interface Artist {
   created_at: string;
 }
 
+// Module-level promise cache — shared across all component instances.
+// Cleared on error so the next render can retry.
+let artistsCachePromise: Promise<Artist[]> | null = null;
+
+function fetchArtists(): Promise<Artist[]> {
+  if (!artistsCachePromise) {
+    artistsCachePromise = supabase
+      .from("artists")
+      .select("*")
+      .eq("approved", true)
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (error) {
+          artistsCachePromise = null; // Allow retry
+          throw error;
+        }
+        return data as Artist[];
+      })
+      .catch((err) => {
+        artistsCachePromise = null;
+        throw err;
+      });
+  }
+  return artistsCachePromise;
+}
+
 export function useArtists() {
   const [artists, setArtists] = useState<Artist[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetch() {
-      const { data, error: err } = await supabase
-        .from("artists")
-        .select("*")
-        .eq("approved", true)
-        .order("created_at", { ascending: false });
+    let cancelled = false;
 
-      if (err) {
-        console.error("[Supabase] artists fetch error:", err);
-        setError(err.message);
-      } else {
-        console.log("[Supabase] artists:", data);
-        setArtists(data as Artist[]);
-      }
-      setLoading(false);
-    }
-    fetch();
+    fetchArtists()
+      .then((data) => {
+        if (!cancelled) {
+          setArtists(data);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError((err as Error).message ?? "Failed to load artists");
+          setLoading(false);
+        }
+      });
+
+    return () => { cancelled = true; };
   }, []);
 
   return { artists, loading, error };

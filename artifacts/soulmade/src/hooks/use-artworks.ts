@@ -39,28 +39,54 @@ function mapArtwork(row: SupabaseArtwork): Artwork {
   };
 }
 
+// Module-level promise cache — shared across all component instances.
+// Cleared on error so the next render can retry.
+let artworksCachePromise: Promise<Artwork[]> | null = null;
+
+function fetchArtworks(): Promise<Artwork[]> {
+  if (!artworksCachePromise) {
+    artworksCachePromise = supabase
+      .from("artworks")
+      .select("*")
+      .order("id", { ascending: true })
+      .then(({ data, error }) => {
+        if (error) {
+          artworksCachePromise = null; // Allow retry
+          throw error;
+        }
+        return (data as SupabaseArtwork[]).map(mapArtwork);
+      })
+      .catch((err) => {
+        artworksCachePromise = null;
+        throw err;
+      });
+  }
+  return artworksCachePromise;
+}
+
 export function useArtworks() {
   const [artworks, setArtworks] = useState<Artwork[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function fetch() {
-      const { data, error: err } = await supabase
-        .from("artworks")
-        .select("*")
-        .order("id", { ascending: true });
+    let cancelled = false;
 
-      if (err) {
-        console.error("[Supabase] artworks fetch error:", err);
-        setError(err.message);
-      } else {
-        console.log("[Supabase] artworks:", data);
-        setArtworks((data as SupabaseArtwork[]).map(mapArtwork));
-      }
-      setLoading(false);
-    }
-    fetch();
+    fetchArtworks()
+      .then((data) => {
+        if (!cancelled) {
+          setArtworks(data);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError((err as Error).message ?? "Failed to load artworks");
+          setLoading(false);
+        }
+      });
+
+    return () => { cancelled = true; };
   }, []);
 
   return { artworks, loading, error };

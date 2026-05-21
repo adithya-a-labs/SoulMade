@@ -9,11 +9,11 @@ interface LazyImageProps {
 }
 
 /**
- * Simple lazy-loading image with:
- * - Native lazy loading (skips network until near viewport)
- * - Pulse skeleton placeholder while loading
- * - Opacity fade-in once the image has loaded and decoded
- * - No blur/scale transforms that could fight external CSS transitions
+ * Drop-in replacement for <img> with:
+ * - lazy loading (below-fold images skip network until visible)
+ * - async decoding (doesn't block main thread)
+ * - skeleton placeholder (prevents layout shift)
+ * - smooth fade-in once fully loaded
  */
 export function LazyImage({
   src,
@@ -36,19 +36,9 @@ export function LazyImage({
         src={src}
         alt={alt}
         loading={eager ? "eager" : "lazy"}
-        decoding="auto"
-        onLoad={() => {
-          console.log("[LazyImage] loaded:", src.slice(0, 60));
-          setLoaded(true);
-        }}
-        onError={(e) => {
-          console.error("[LazyImage] failed to load:", src.slice(0, 80), e);
-        }}
-        style={{
-          opacity: loaded ? 1 : 0,
-          transition: loaded ? "opacity 0.5s ease-out" : "none",
-        }}
-        className={className}
+        decoding="async"
+        onLoad={() => setLoaded(true)}
+        className={`transition-opacity duration-500 ${loaded ? "opacity-100" : "opacity-0"} ${className}`}
       />
     </>
   );

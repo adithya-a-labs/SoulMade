@@ -19,7 +19,6 @@ interface SupabaseArtwork {
   price: string | number;
   style?: string;
   image_url: string;
-  created_at?: string;
 }
 
 function mapArtwork(row: SupabaseArtwork): Artwork {
@@ -46,37 +45,22 @@ export function useArtworks() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    async function fetch() {
+      const { data, error: err } = await supabase
+        .from("artworks")
+        .select("*")
+        .order("id", { ascending: true });
 
-    async function fetchArtworks() {
-      console.log("[Artworks] fetch start");
-      try {
-        const { data, error: err } = await supabase
-          .from("artworks")
-          .select("*")
-          .order("id", { ascending: true });
-
-        if (cancelled) return;
-
-        if (err) {
-          console.error("[Artworks] fetch error:", err.message, err);
-          setError(err.message);
-        } else {
-          console.log("[Artworks] fetch success — count:", data?.length ?? 0);
-          setArtworks((data as SupabaseArtwork[]).map(mapArtwork));
-        }
-      } catch (e) {
-        if (cancelled) return;
-        const msg = e instanceof Error ? e.message : String(e);
-        console.error("[Artworks] unexpected error:", msg);
-        setError(msg);
-      } finally {
-        if (!cancelled) setLoading(false);
+      if (err) {
+        console.error("[Supabase] artworks fetch error:", err);
+        setError(err.message);
+      } else {
+        console.log("[Supabase] artworks:", data);
+        setArtworks((data as SupabaseArtwork[]).map(mapArtwork));
       }
+      setLoading(false);
     }
-
-    fetchArtworks();
-    return () => { cancelled = true; };
+    fetch();
   }, []);
 
   return { artworks, loading, error };

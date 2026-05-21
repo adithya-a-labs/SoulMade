@@ -32,51 +32,14 @@
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    /* Custom scrollbar — thin, cream/pink editorial feel */
-    scrollbar-width: thin;
-    scrollbar-color: #E8317A40 transparent;
-  }
-  html::-webkit-scrollbar { width: 6px; }
-  html::-webkit-scrollbar-track { background: transparent; }
-  html::-webkit-scrollbar-thumb {
-    background: #E8317A55;
-    border-radius: 3px;
-  }
-  html::-webkit-scrollbar-thumb:hover { background: #E8317A99; }
-
   body {
     @apply font-sans bg-background text-foreground;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif;
   }
-
-  /* Smooth focus rings */
-  :focus-visible {
-    outline: 2px solid #E8317A;
-    outline-offset: 3px;
-    border-radius: 2px;
-  }
-}
-
-@keyframes float-gentle {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-10px); }
-}
-@keyframes float-slow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  33%       { transform: translateY(-6px) rotate(1.5deg); }
-  66%       { transform: translateY(-3px) rotate(-1deg); }
-}
-@keyframes drift {
-  0%, 100% { transform: translateX(0px) translateY(0px); }
-  50%       { transform: translateX(4px) translateY(-6px); }
 }
 
 @layer utilities {
@@ -121,18 +84,6 @@
   }
 
   .polaroid {
-    @apply bg-card p-3 pb-10 shadow-xl border border-border;
-    /* Hover/rotate handled by framer-motion whileHover on the element */
-  }
-
-  /* Utility for gentle perpetual float */
-  .animate-float {
-    animation: float-gentle 5.5s ease-in-out infinite;
-  }
-  .animate-float-slow {
-    animation: float-slow 7s ease-in-out infinite;
-  }
-  .animate-drift {
-    animation: drift 8s ease-in-out infinite;
+    @apply bg-card p-3 pb-10 shadow-xl border border-border rotate-2 hover:rotate-0 transition-transform duration-300;
   }
 }

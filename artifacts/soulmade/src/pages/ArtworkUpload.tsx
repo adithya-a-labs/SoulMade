@@ -1,17 +1,11 @@
 import { useState, useRef, ChangeEvent, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Upload, CheckCircle, AlertCircle, Loader2, Image as ImageIcon, ArrowRight, X } from "lucide-react";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { supabase } from "@/lib/supabase";
-
-interface Artist {
-  id: string;
-  name: string;
-  instagram: string | null;
-}
+import { useAuth } from "@/context/AuthContext";
 
 interface FormState {
-  artistId: string;
   title: string;
   description: string;
   price: string;
@@ -20,7 +14,6 @@ interface FormState {
 }
 
 const EMPTY: FormState = {
-  artistId: "",
   title: "",
   description: "",
   price: "",
@@ -45,8 +38,7 @@ function FormField({ label, children, hint }: { label: string; children: React.R
 
 export default function ArtworkUpload() {
   const [, navigate] = useLocation();
-  const [artists, setArtists] = useState<Artist[]>([]);
-  const [artistsLoading, setArtistsLoading] = useState(true);
+  const { user, artist } = useAuth();
   const [form, setForm] = useState<FormState>(EMPTY);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -58,22 +50,11 @@ export default function ArtworkUpload() {
   const dropRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    async function loadArtists() {
-      const { data, error } = await supabase
-        .from("artists")
-        .select("id, name, instagram")
-        .eq("approved", true)
-        .order("name", { ascending: true });
+    if (!user) navigate("/login");
+    else if (artist && !artist.approved) navigate("/studio");
+  }, [user, artist, navigate]);
 
-      if (!error && data) {
-        setArtists(data as Artist[]);
-      }
-      setArtistsLoading(false);
-    }
-    loadArtists();
-  }, []);
-
-  function handleChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
+  function handleChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   }
@@ -107,7 +88,7 @@ export default function ArtworkUpload() {
   }
 
   function validate(): string | null {
-    if (!form.artistId) return "Please select an artist.";
+    if (!artist?.id) return "Your artist profile could not be found. Please sign in again.";
     if (!imageFile) return "Please upload an artwork image.";
     if (!form.title.trim()) return "Please enter a title for the artwork.";
     if (!form.price.trim()) return "Please enter a price.";
@@ -130,7 +111,6 @@ export default function ArtworkUpload() {
     setUploadProgress(0);
 
     try {
-      // 1. Upload image to Supabase Storage
       const ext = imageFile!.name.split(".").pop() ?? "jpg";
       const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
 
@@ -145,7 +125,6 @@ export default function ArtworkUpload() {
 
       setUploadProgress(75);
 
-      // 2. Get public URL
       const { data: urlData } = supabase.storage
         .from("artworks")
         .getPublicUrl(path);
@@ -155,12 +134,11 @@ export default function ArtworkUpload() {
       setStatus("saving");
       setUploadProgress(90);
 
-      // 3. Insert into artworks table
       const priceNum = parseFloat(form.price.replace(/[^0-9.]/g, ""));
       const { data: inserted, error: insertErr } = await supabase
         .from("artworks")
         .insert({
-          artist_id: form.artistId,
+          artist_id: artist!.id,
           title: form.title.trim(),
           description: form.description.trim() || null,
           price: priceNum,
@@ -195,26 +173,26 @@ export default function ArtworkUpload() {
 
   const isSubmitting = status === "uploading" || status === "saving";
 
+  if (!user || !artist) return null;
+
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Ambient blobs */}
       <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#E8317A]/8 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-[#1A3FBB]/8 rounded-full blur-[100px] pointer-events-none" />
 
       <div className="max-w-5xl mx-auto px-6 py-16 relative z-10">
-        {/* Page header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
           className="mb-14"
         >
-          <span className="font-hand text-2xl text-[#E8317A] block mb-2">share your work</span>
+          <span className="font-hand text-2xl text-[#E8317A] block mb-1">share your work</span>
           <h1 className="font-serif text-6xl lg:text-7xl font-black text-foreground leading-none">
             Upload an <span className="squiggly-underline italic">Artwork.</span>
           </h1>
           <p className="font-sans text-lg text-foreground/60 mt-4 max-w-lg leading-relaxed">
-            Your painting deserves to be seen. Fill in the details below and we'll make it live immediately.
+            Uploading as <strong className="text-foreground">{artist.name}</strong>. Your painting deserves to be seen.
           </p>
         </motion.div>
 
@@ -242,7 +220,6 @@ export default function ArtworkUpload() {
                     </p>
 
                     {imagePreview ? (
-                      /* Polaroid preview */
                       <div className="relative inline-block">
                         <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-20 h-6 bg-[#F0C040]/70 border border-[#F0C040]/40 rotate-[-1deg] z-20 shadow-sm" />
                         <div className="relative bg-white p-3 pb-10 shadow-2xl border border-border/60 rotate-[-1deg] hover:rotate-0 transition-transform duration-300">
@@ -273,7 +250,6 @@ export default function ArtworkUpload() {
                         </button>
                       </div>
                     ) : (
-                      /* Drop zone */
                       <div
                         ref={dropRef}
                         onClick={() => fileRef.current?.click()}
@@ -302,7 +278,6 @@ export default function ArtworkUpload() {
                     />
                   </motion.div>
 
-                  {/* Upload progress bar */}
                   {isSubmitting && (
                     <motion.div
                       initial={{ opacity: 0 }}
@@ -326,7 +301,6 @@ export default function ArtworkUpload() {
                     </motion.div>
                   )}
 
-                  {/* Decorative note */}
                   <div className="hidden lg:block">
                     <div className="inline-block bg-[#F0C040]/25 border border-[#F0C040]/40 px-5 py-4 rotate-[1deg] shadow-sm mt-4">
                       <p className="font-hand text-lg text-foreground/70 leading-snug">
@@ -343,41 +317,6 @@ export default function ArtworkUpload() {
                   transition={{ duration: 0.5, delay: 0.15 }}
                   className="space-y-5"
                 >
-                  {/* Artist selector */}
-                  <FormField label="Artist *" hint="Only approved artists are shown.">
-                    {artistsLoading ? (
-                      <div className="w-full border border-[#D4C9B0] bg-white px-3 py-3 flex items-center gap-2 text-foreground/40">
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span className="font-sans text-sm">Loading artists…</span>
-                      </div>
-                    ) : artists.length === 0 ? (
-                      <div className="w-full border border-[#E8317A]/30 bg-[#E8317A]/5 px-3 py-3">
-                        <p className="font-sans text-sm text-[#E8317A]">
-                          No approved artists yet.{" "}
-                          <Link href="/admin/artists" className="underline">
-                            Approve artists first.
-                          </Link>
-                        </p>
-                      </div>
-                    ) : (
-                      <select
-                        name="artistId"
-                        value={form.artistId}
-                        onChange={handleChange}
-                        required
-                        className={`${inputCls} cursor-pointer`}
-                      >
-                        <option value="">Select an artist…</option>
-                        {artists.map((a) => (
-                          <option key={a.id} value={a.id}>
-                            {a.name}{a.instagram ? ` (${a.instagram})` : ""}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </FormField>
-
-                  {/* Title */}
                   <FormField label="Artwork Title *">
                     <input
                       name="title"
@@ -389,7 +328,6 @@ export default function ArtworkUpload() {
                     />
                   </FormField>
 
-                  {/* Description */}
                   <FormField label="Description">
                     <textarea
                       name="description"
@@ -401,7 +339,6 @@ export default function ArtworkUpload() {
                     />
                   </FormField>
 
-                  {/* Price */}
                   <FormField label="Price (₹) *" hint="Enter the amount in Indian Rupees, numbers only.">
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 font-sans text-sm font-semibold text-foreground/50">₹</span>
@@ -418,7 +355,6 @@ export default function ArtworkUpload() {
                     </div>
                   </FormField>
 
-                  {/* Medium */}
                   <FormField label="Medium">
                     <input
                       name="medium"
@@ -429,7 +365,6 @@ export default function ArtworkUpload() {
                     />
                   </FormField>
 
-                  {/* Dimensions */}
                   <FormField label="Dimensions">
                     <input
                       name="dimensions"
@@ -440,7 +375,6 @@ export default function ArtworkUpload() {
                     />
                   </FormField>
 
-                  {/* Error banner */}
                   <AnimatePresence>
                     {status === "error" && errorMsg && (
                       <motion.div
@@ -455,27 +389,17 @@ export default function ArtworkUpload() {
                     )}
                   </AnimatePresence>
 
-                  {/* Submit */}
                   <button
                     type="submit"
-                    disabled={isSubmitting || artists.length === 0}
+                    disabled={isSubmitting}
                     className="w-full flex items-center justify-center gap-2 bg-foreground text-[#FDFAF4] font-sans font-semibold px-8 py-4 text-base hover:bg-[#E8317A] transition-colors shadow-md disabled:opacity-50 disabled:cursor-not-allowed mt-2"
                   >
                     {status === "uploading" ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Uploading image…
-                      </>
+                      <><Loader2 className="w-4 h-4 animate-spin" />Uploading image…</>
                     ) : status === "saving" ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Saving artwork…
-                      </>
+                      <><Loader2 className="w-4 h-4 animate-spin" />Saving artwork…</>
                     ) : (
-                      <>
-                        <Upload className="w-4 h-4" />
-                        Publish Artwork
-                      </>
+                      <><Upload className="w-4 h-4" />Publish Artwork</>
                     )}
                   </button>
 
@@ -508,7 +432,6 @@ function SuccessState({
       transition={{ duration: 0.4 }}
       className="flex flex-col items-center text-center py-16"
     >
-      {/* Icon cluster */}
       <div className="relative mb-8">
         <svg className="absolute -top-6 -left-10 w-10 h-10 text-[#F0C040] opacity-80" viewBox="0 0 50 50" fill="currentColor">
           <path d="M25,2 L31,18 L48,18 L35,29 L39,46 L25,36 L11,46 L15,29 L2,18 L19,18 Z" />
